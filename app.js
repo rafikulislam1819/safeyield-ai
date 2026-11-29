@@ -12,6 +12,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     infy:     { name: 'Infosys',        type: 'আইটি লার্জ-ক্যাপ',    taxCat: 'EQUITY', isCrypto: false, broker: 'Groww',   isCustom: false },
     icici:    { name: 'ICICI Bank',     type: 'ব্যাংকিং লিডার',      taxCat: 'EQUITY', isCrypto: false, broker: 'Groww',   isCustom: false },
     sbi:      { name: 'SBI',            type: 'পিএসইউ ব্যাংক',       taxCat: 'EQUITY', isCrypto: false, broker: 'Groww',   isCustom: false },
+    jwl:      { name: 'Jupiter Wagons', type: 'রেলওয়ে ও ইন্ডাস্ট্রিয়াল', taxCat: 'EQUITY', isCrypto: false, broker: 'Groww',   isCustom: false },
+    olaelec:  { name: 'Ola Electric Mobility', type: 'ইভি অটোমোবাইল', taxCat: 'EQUITY', isCrypto: false, broker: 'Groww',   isCustom: false },
     btc:      { name: 'Bitcoin (BTC)',  type: 'ক্রিপ্টো (উচ্চ ঝুঁকি)', taxCat: 'CRYPTO', isCrypto: true,  broker: 'Binance', isCustom: false },
     eth:      { name: 'Ethereum (ETH)', type: 'ক্রিপ্টো (উচ্চ ঝুঁকি)', taxCat: 'CRYPTO', isCrypto: true,  broker: 'Binance', isCustom: false },
     sol:      { name: 'Solana (SOL)',   type: 'ক্রিপ্টো (উচ্চ ঝুঁকি)', taxCat: 'CRYPTO', isCrypto: true,  broker: 'Binance', isCustom: false }
@@ -3089,6 +3091,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       NIFTYBEES: 'nifty', NIFTY50: 'nifty', GOLDBEES: 'gold', SILVERBEES: 'silver',
       TCS: 'tcs', HDFCBANK: 'hdfc', HDFC: 'hdfc', RELIANCE: 'reliance', INFY: 'infy', INFOSYS: 'infy',
       ICICIBANK: 'icici', ICICI: 'icici', SBIN: 'sbi', SBI: 'sbi',
+      JWL: 'jwl', JUPITERWAGONS: 'jwl', JUPITER: 'jwl',
+      OLAELEC: 'olaelec', OLAELECTRIC: 'olaelec', OLAELECTRICMOBILITY: 'olaelec', OLA: 'olaelec',
       BTCUSDT: 'btc', BTCINR: 'btc', BTC: 'btc', ETHUSDT: 'eth', ETHINR: 'eth', ETH: 'eth',
       SOLUSDT: 'sol', SOLINR: 'sol', SOL: 'sol'
     };
