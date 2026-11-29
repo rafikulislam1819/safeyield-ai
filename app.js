@@ -297,38 +297,132 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     renderNewsList();
   }
 
-  function getAdminPin() { return (localStorage.getItem('sy_pin') || '2026').trim(); }
+  // ===== v6.4.2 PER-USER CUSTOM VIEW-ONLY PIN (NO HARDCODED DEFAULT PIN) =====
+  let pinModalMode = 'unlock'; // 'unlock' | 'create' | 'change' | 'remove' | 'forgot'
+
+  function getUserPinStorageKey() {
+    const uid = (userProfile && (userProfile.id || userProfile.username)) ? String(userProfile.id || userProfile.username) : '';
+    return uid ? ('sy_user_pin_hash_' + uid) : '';
+  }
+
+  function hasUserPin() {
+    const k = getUserPinStorageKey();
+    return Boolean(k && localStorage.getItem(k));
+  }
+
+  async function hashUserPin(rawPin) {
+    const uid = (userProfile && (userProfile.id || userProfile.username)) ? String(userProfile.id || userProfile.username) : 'sy';
+    const data = new TextEncoder().encode(uid + '::' + String(rawPin || '').trim());
+    if (window.crypto && window.crypto.subtle) {
+      const digest = await window.crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return btoa(uid + ':' + String(rawPin || '').trim());
+  }
 
   function updateLockUI() {
     const btn = document.getElementById('lockBtn');
     if (!btn) return;
+    if (!hasUserPin()) {
+      isAdminUnlocked = true;
+      btn.textContent = (typeof t === 'function' ? t('btn_create_pin') : '🔐 Create PIN');
+      btn.classList.remove('auto-on', 'auto-off');
+      btn.title = 'Create your own 4–6 digit View-Only lock PIN';
+      return;
+    }
     if (isAdminUnlocked) {
-      btn.textContent = (typeof t === 'function' ? t('btn_unlocked') : '🔓 Unlocked');
+      btn.textContent = (typeof t === 'function' ? t('btn_lock_now') : '🔓 Lock (View-Only)');
       btn.classList.remove('auto-off');
       btn.classList.add('auto-on');
+      btn.title = 'Click to lock screen in View-Only mode';
     } else {
       btn.textContent = (typeof t === 'function' ? t('btn_locked') : '🔒 View-Only');
       btn.classList.remove('auto-on');
       btn.classList.add('auto-off');
+      btn.title = 'Locked in View-Only mode — click to unlock with your PIN';
     }
   }
 
+  function showPinPane(mode) {
+    pinModalMode = mode;
+    const panes = {
+      unlock: 'pinUnlockPane',
+      create: 'pinCreatePane',
+      change: 'pinCreatePane',
+      remove: 'pinRemovePane',
+      forgot: 'pinForgotPane'
+    };
+    ['pinUnlockPane', 'pinCreatePane', 'pinRemovePane', 'pinForgotPane'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = (panes[mode] === id) ? 'block' : 'none';
+    });
+    const titleEl = document.getElementById('pinModalTitle');
+    if (mode === 'unlock') {
+      if (titleEl) titleEl.textContent = '🔒 Unlock View-Only Mode';
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinErr').textContent = '';
+      setTimeout(() => document.getElementById('pinInput').focus(), 80);
+    } else if (mode === 'create' || mode === 'change') {
+      const isChange = mode === 'change';
+      if (titleEl) titleEl.textContent = isChange ? '🔄 Change View-Only PIN' : '🔐 Create View-Only PIN';
+      document.getElementById('pinCreateDesc').textContent = isChange
+        ? 'Enter your current PIN and choose a new 4–6 digit personal PIN.'
+        : 'Set your own 4–6 digit PIN to lock trades, deposits & edits in View-Only mode anytime.';
+      document.getElementById('pinOldWrap').style.display = isChange ? 'block' : 'none';
+      document.getElementById('pinOldInput').value = '';
+      document.getElementById('pinNewInput').value = '';
+      document.getElementById('pinConfirmInput').value = '';
+      document.getElementById('pinCreateErr').textContent = '';
+      document.getElementById('pinCreateSubmitBtn').textContent = isChange ? '✅ Update PIN' : '✅ Save & Enable PIN';
+      setTimeout(() => document.getElementById(isChange ? 'pinOldInput' : 'pinNewInput').focus(), 80);
+    } else if (mode === 'remove') {
+      if (titleEl) titleEl.textContent = '🗑️ Remove View-Only PIN';
+      document.getElementById('pinRemoveInput').value = '';
+      document.getElementById('pinRemoveErr').textContent = '';
+      setTimeout(() => document.getElementById('pinRemoveInput').focus(), 80);
+    } else if (mode === 'forgot') {
+      if (titleEl) titleEl.textContent = '🔑 Reset Forgotten PIN';
+      document.getElementById('pinResetAcctPwd').value = '';
+      document.getElementById('pinForgotErr').textContent = '';
+      setTimeout(() => document.getElementById('pinResetAcctPwd').focus(), 80);
+    }
+  }
+
+  function openCreatePinModal(isChange = false) {
+    closeProfileModal();
+    showPinPane(isChange ? 'change' : 'create');
+    document.getElementById('pinModal').classList.add('open');
+  }
+
+  function openRemovePinModal() {
+    closeProfileModal();
+    showPinPane('remove');
+    document.getElementById('pinModal').classList.add('open');
+  }
+
+  function openForgotPinPane() {
+    showPinPane('forgot');
+  }
+
   function toggleAdminLock() {
+    if (!hasUserPin()) {
+      openCreatePinModal(false);
+      return;
+    }
     if (isAdminUnlocked) {
       isAdminUnlocked = false;
       updateLockUI();
+      if (typeof showToast === 'function') showToast('🔒 View-Only Lock enabled! Enter your PIN to unlock trades & edits.', 'info');
     } else {
       requireAdmin(() => {});
     }
   }
 
   function requireAdmin(callback) {
-    if (isAdminUnlocked) { callback(); return; }
+    if (!hasUserPin() || isAdminUnlocked) { callback(); return; }
     pendingAdminAction = callback;
-    document.getElementById('pinInput').value = '';
-    document.getElementById('pinErr').textContent = '';
+    showPinPane('unlock');
     document.getElementById('pinModal').classList.add('open');
-    setTimeout(() => document.getElementById('pinInput').focus(), 100);
   }
 
   function closePinModal() {
@@ -336,17 +430,115 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     pendingAdminAction = null;
   }
 
-  function verifyPin() {
-    const entered = document.getElementById('pinInput').value.trim();
-    if (entered === getAdminPin()) {
+  async function verifyPin() {
+    const entered = (document.getElementById('pinInput').value || '').trim();
+    const storedHash = localStorage.getItem(getUserPinStorageKey()) || '';
+    if (!entered) {
+      document.getElementById('pinErr').textContent = '⚠️ Please enter your PIN.';
+      return;
+    }
+    const enteredHash = await hashUserPin(entered);
+    if (storedHash && enteredHash === storedHash) {
       isAdminUnlocked = true;
       updateLockUI();
       document.getElementById('pinModal').classList.remove('open');
+      if (typeof showToast === 'function') showToast('🔓 View-Only Lock unlocked!', 'ok');
       const act = pendingAdminAction;
       pendingAdminAction = null;
       if (typeof act === 'function') act();
     } else {
-      document.getElementById('pinErr').textContent = '❌ ভুল PIN! আবার চেষ্টা করুন।';
+      document.getElementById('pinErr').textContent = '❌ Wrong PIN! Try again or use Forgot PIN.';
+    }
+  }
+
+  async function saveCustomPin() {
+    const k = getUserPinStorageKey();
+    if (!k) { document.getElementById('pinCreateErr').textContent = '⚠️ Please sign in first.'; return; }
+    const isChange = pinModalMode === 'change';
+    const oldPin = (document.getElementById('pinOldInput').value || '').trim();
+    const newPin = (document.getElementById('pinNewInput').value || '').trim();
+    const confPin = (document.getElementById('pinConfirmInput').value || '').trim();
+    const errEl = document.getElementById('pinCreateErr');
+
+    if (isChange) {
+      const storedHash = localStorage.getItem(k) || '';
+      if (!oldPin || (await hashUserPin(oldPin)) !== storedHash) {
+        errEl.textContent = '❌ Current PIN is incorrect.';
+        return;
+      }
+    }
+    if (!/^\d{4,6}$/.test(newPin)) {
+      errEl.textContent = '⚠️ PIN must be 4 to 6 digits (numbers only).';
+      return;
+    }
+    if (newPin !== confPin) {
+      errEl.textContent = '⚠️ PIN and Confirm PIN do not match.';
+      return;
+    }
+
+    const hashed = await hashUserPin(newPin);
+    localStorage.setItem(k, hashed);
+    localStorage.removeItem('sy_pin'); // Clear legacy hardcoded default if present
+    isAdminUnlocked = true;
+    updateLockUI();
+    closePinModal();
+    if (typeof showToast === 'function') {
+      showToast(isChange ? '✅ View-Only PIN updated successfully!' : '✅ Personal PIN created! Tap "Lock (View-Only)" anytime to lock.', 'ok');
+    }
+  }
+
+  async function confirmRemovePin() {
+    const k = getUserPinStorageKey();
+    const curPin = (document.getElementById('pinRemoveInput').value || '').trim();
+    const errEl = document.getElementById('pinRemoveErr');
+    const storedHash = localStorage.getItem(k) || '';
+    if (!curPin || (await hashUserPin(curPin)) !== storedHash) {
+      errEl.textContent = '❌ Current PIN is incorrect.';
+      return;
+    }
+    localStorage.removeItem(k);
+    localStorage.removeItem('sy_pin');
+    isAdminUnlocked = true;
+    updateLockUI();
+    closePinModal();
+    if (typeof showToast === 'function') showToast('🗑️ View-Only PIN removed.', 'info');
+  }
+
+  async function verifyAccountPasswordToResetPin() {
+    const pwd = document.getElementById('pinResetAcctPwd').value || '';
+    const errEl = document.getElementById('pinForgotErr');
+    const btn = document.getElementById('pinResetVerifyBtn');
+    if (pwd.length < 8) {
+      errEl.textContent = '⚠️ Enter your SafeYield account password (min 8 chars).';
+      return;
+    }
+    if (!userProfile || !userProfile.email) {
+      errEl.textContent = '⚠️ Account email not found — please Sign Out & Sign In again.';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '⏳ Verifying...';
+    errEl.textContent = '';
+    try {
+      const tRes = await sbAuthCall('/auth/v1/token?grant_type=password', {
+        email: userProfile.email,
+        password: pwd
+      });
+      if (!tRes.access_token) throw new Error('Password verification failed.');
+      authSession = { access_token: tRes.access_token, refresh_token: tRes.refresh_token, user: tRes.user };
+      saveAuthLocal();
+      const k = getUserPinStorageKey();
+      if (k) localStorage.removeItem(k);
+      localStorage.removeItem('sy_pin');
+      isAdminUnlocked = true;
+      updateLockUI();
+      showPinPane('create');
+      if (typeof showToast === 'function') showToast('✅ Password verified! Create your new View-Only PIN.', 'ok');
+    } catch (e) {
+      errEl.textContent = '❌ Wrong account password. Try again.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✅ Verify & Reset PIN';
     }
   }
 
@@ -355,7 +547,6 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     document.getElementById('cfgUrl').value = c.url;
     document.getElementById('cfgKey').value = c.key;
     document.getElementById('cfgSync').value = c.syncId;
-    document.getElementById('cfgPin').value = getAdminPin();
     document.getElementById('setupModal').classList.add('open');
   }
 
@@ -369,8 +560,6 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     localStorage.setItem('sy_url', document.getElementById('cfgUrl').value.trim() || DEFAULT_URL);
     localStorage.setItem('sy_key', document.getElementById('cfgKey').value.trim());
     localStorage.setItem('sy_sync', document.getElementById('cfgSync').value.trim());
-    const newPin = document.getElementById('cfgPin').value.trim();
-    if (newPin.length >= 4) localStorage.setItem('sy_pin', newPin);
     closeSetup();
     updateAuthServerStatus();
     if (authSession && userProfile) refreshAll(true);
@@ -2093,6 +2282,22 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     if (pf) pf.style.display = 'none';
     const pm = document.getElementById('profPwdMsg');
     if (pm) pm.textContent = '';
+    const pinTag = document.getElementById('profPinStatusTag');
+    const pinActs = document.getElementById('profPinActions');
+    if (pinTag && pinActs) {
+      if (hasUserPin()) {
+        pinTag.className = 'tag tag-buy';
+        pinTag.textContent = '✓ PIN Active';
+        pinActs.innerHTML =
+          '<button type="button" class="pill active" style="font-size:12px;padding:5px 11px;" onclick="openCreatePinModal(true)">🔄 Change PIN</button>' +
+          '<button type="button" class="pill" style="font-size:12px;padding:5px 11px;color:#b91c1c;border-color:#fecaca;" onclick="openRemovePinModal()">🗑️ Remove PIN</button>';
+      } else {
+        pinTag.className = 'tag tag-cat';
+        pinTag.textContent = 'Not Set';
+        pinActs.innerHTML =
+          '<button type="button" class="pill active" style="font-size:12px;padding:5px 11px;" onclick="openCreatePinModal(false)">➕ Create View-Only PIN</button>';
+      }
+    }
     document.getElementById('profileModal').classList.add('open');
   }
 
@@ -2817,6 +3022,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   }
 
   async function submitCapitalFlow() {
+    if (hasUserPin() && !isAdminUnlocked) { requireAdmin(() => submitCapitalFlow()); return; }
     const type = document.getElementById('cfType').value;
     const amount_inr = Number(document.getElementById('cfAmount').value || 0);
     const note = (document.getElementById('cfNote').value || '').trim();
@@ -3180,6 +3386,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
 
   async function submitBulkCsvImport() {
     if (!parsedCsvTrades.length) return;
+    if (hasUserPin() && !isAdminUnlocked) { requireAdmin(() => submitBulkCsvImport()); return; }
     const btn = document.getElementById('csvImportBtn');
     const msg = document.getElementById('csvMsg');
     btn.disabled = true;
@@ -3392,6 +3599,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   }
 
   function openCashFlowModal(type = 'DEPOSIT') {
+    if (hasUserPin() && !isAdminUnlocked) { requireAdmin(() => openCashFlowModal(type)); return; }
     selectModalCashType(type);
     const availEl = document.getElementById('modalAvailCash');
     if (availEl) availEl.textContent = fmt(Number(stateData.cash || 0));
@@ -3789,6 +3997,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   }
 
   async function finishOnboardingWizard() {
+    if (hasUserPin() && !isAdminUnlocked) { requireAdmin(() => finishOnboardingWizard()); return; }
     const btn = document.getElementById('obFinishBtn');
     btn.disabled = true;
     btn.textContent = '⏳ Saving Setup...';

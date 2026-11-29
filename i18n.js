@@ -10,6 +10,8 @@ const SY_LANGS = {
 
 const SY_I18N = {
   en: {
+    btn_create_pin: '🔐 Create PIN',
+    btn_lock_now: '🔓 Lock (View-Only)',
     wallet_paper: '🧪 Paper Wallet (Practice)',
     wallet_real: '💎 Real / Broker Wallet',
     hero_label_real: '💎 Real / Broker Wallet • Isolated Live Tracking',
@@ -111,6 +113,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v6.3 — Disclaimer: Personal portfolio tracking, virtual sandbox & educational AI research tool. Not SEBI-registered investment or tax advice. Verify before placing real orders.'
   },
   bn: {
+    btn_create_pin: '🔐 পিন তৈরি (Create PIN)',
+    btn_lock_now: '🔓 লক করুন (View-Only)',
     wallet_paper: '🧪 Paper Wallet (প্র্যাকটিস)',
     wallet_real: '💎 Real / Groww ওয়ালেট',
     hero_label_real: '💎 Real / Broker ওয়ালেট • আলাদা লাইভ ট্র্যাকিং',
@@ -205,6 +209,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v6.3 — ডিসক্লেমার: এটি একটি ব্যক্তিগত পোর্টফোলিও ট্র্যাকিং, ভার্চুয়াল স্যান্ডবক্স ও এডুকেশনাল AI রিসার্চ টুল—SEBI-রেজিস্টার্ড পরামর্শ নয়।'
   },
   hi: {
+    btn_create_pin: '🔐 पिन बनाएं (Create PIN)',
+    btn_lock_now: '🔓 लॉक करें (View-Only)',
     wallet_paper: '🧪 पेपर वॉलेट (प्रैक्टिस)',
     wallet_real: '💎 रियल / ब्रोकर वॉलेट',
     hero_label_real: '💎 रियल / ब्रोकर वॉलेट • अलग लाइव ट्रैकिंग',
@@ -280,6 +286,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v6.3 — अस्वीकरण: यह व्यक्तिगत पोर्टफोलियो ट्रैकिंग और शैक्षिक AI रिसर्च टूल है, SEBI-रजिस्टर्ड निवेश सलाह नहीं।'
   },
   mr: {
+    btn_create_pin: '🔐 पिन तयार करा',
+    btn_lock_now: '🔓 लॉक करा (View-Only)',
     wallet_paper: '🧪 पेपर वॉलेट (सराव)',
     wallet_real: '💎 रियल / ब्रोकर वॉलेट',
     hero_label_real: '💎 रियल / ब्रोकर वॉलेट • स्वतंत्र लाईव्ह ट्रॅकिंग',
@@ -331,6 +339,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v6.3 — सूचना: हे वैयक्तिक पोर्टफोलिओ ट्रॅकिंग आणि शैक्षणिक AI रिसर्च टूल आहे, SEBI-नोंदणीकृत गुंतवणूक सल्ला नाही.'
   },
   ta: {
+    btn_create_pin: '🔐 பின் உருவாக்கு',
+    btn_lock_now: '🔓 பூட்டு (View-Only)',
     wallet_paper: '🧪 பேப்பர் வாலட் (பயிற்சி)',
     wallet_real: '💎 ரியல் / புரோக்கர் வாலட்',
     hero_label_real: '💎 ரியல் / புரோக்கர் வாலட் • தனி நேரடி கண்காணிப்பு',
@@ -382,6 +392,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v6.3 — அறிவிப்பு: இது தனிப்பட்ட போர்ட்ஃபோலியோ கண்காணிப்பு மற்றும் கல்வி AI ஆய்வு கருவி; SEBI பதிவு செய்யப்பட்ட முதலீட்டு ஆலோசனை அல்ல.'
   },
   te: {
+    btn_create_pin: '🔐 పిన్ సృష్టించు',
+    btn_lock_now: '🔓 లాక్ చేయి (View-Only)',
     wallet_paper: '🧪 పేపర్ వాలెట్ (ప్రాక్టీస్)',
     wallet_real: '💎 రియల్ / బ్రోకర్ వాలెట్',
     hero_label_real: '💎 రియల్ / బ్రోకర్ వాలెట్ • వేరు లైవ్ ట్రాకింగ్',
