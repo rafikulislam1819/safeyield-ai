@@ -54,61 +54,54 @@
         </svg></div>
         <div class="title-wrap">
           <h1 style="font-size:19px;"><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v6.4 Pro</span></h1>
-          <p style="font-size:12.5px;" data-i18n="auth_sub">Create or sign in to your personal AI investment learning portfolio</p>
+          <p style="font-size:12.5px;">Create or sign in to your personal AI investment learning portfolio</p>
         </div>
       </div>
-      <select id="langSelectAuth" class="lang-select" style="padding:4px 7px;font-size:11.5px;" onchange="setAppLanguage(this.value)" title="Select Language">
-        <option value="en" selected>🌐 EN</option>
-        <option value="bn">বাংলা</option>
-        <option value="hi">हिन्दी</option>
-        <option value="mr">मराठी</option>
-        <option value="ta">தமிழ்</option>
-        <option value="te">తెలుగు</option>
-      </select>
+
     </div>
 
     <div class="auth-tabs" id="authTabsBar">
-      <button type="button" class="auth-tab active" id="tabBtnSignin" data-i18n="auth_tab_signin" onclick="switchAuthTab('signin')">🔐 Sign In</button>
-      <button type="button" class="auth-tab" id="tabBtnSignup" data-i18n="auth_tab_signup" onclick="switchAuthTab('signup')">✨ Create Account</button>
+      <button type="button" class="auth-tab active" id="tabBtnSignin" onclick="switchAuthTab('signin')">🔐 Sign In</button>
+      <button type="button" class="auth-tab" id="tabBtnSignup" onclick="switchAuthTab('signup')">✨ Create Account</button>
     </div>
 
     <!-- SIGN IN FORM (ENGLISH DEFAULT) -->
     <div id="authSigninPane">
       <div class="auth-field">
-        <label data-i18n="auth_id_label">Username or Email Address</label>
-        <input id="siIdentifier" type="text" autocomplete="username" data-i18n-ph="auth_id_ph" placeholder="e.g. username or name@gmail.com" />
+        <label>Username or Email Address</label>
+        <input id="siIdentifier" type="text" autocomplete="username" placeholder="e.g. username or name@gmail.com" />
       </div>
       <div class="auth-field">
-        <label data-i18n="auth_pwd_label">Password</label>
-        <input id="siPassword" type="password" autocomplete="current-password" data-i18n-ph="auth_pwd_ph" placeholder="Minimum 8 characters" onkeydown="if(event.key==='Enter') handleSignIn()" />
+        <label>Password</label>
+        <input id="siPassword" type="password" autocomplete="current-password" placeholder="Minimum 8 characters" onkeydown="if(event.key==='Enter') handleSignIn()" />
       </div>
       <div class="forgot-row">
-        <button type="button" class="link-btn" data-i18n="auth_forgot_btn" onclick="openForgotPasswordPane()">🔑 Forgot Password?</button>
+        <button type="button" class="link-btn" onclick="openForgotPasswordPane()">🔑 Forgot Password?</button>
       </div>
-      <button type="button" class="btn-run" id="siSubmitBtn" data-i18n="auth_signin_btn" onclick="handleSignIn()">🔓 Sign In</button>
+      <button type="button" class="btn-run" id="siSubmitBtn" onclick="handleSignIn()">🔓 Sign In</button>
       <div id="siMsg" class="auth-msg"></div>
     </div>
 
     <!-- SIGN UP FORM (ENGLISH DEFAULT) -->
     <div id="authSignupPane" style="display:none;">
       <div class="auth-field">
-        <label data-i18n="auth_su_user">Username (must be unique)</label>
-        <input id="suUsername" type="text" data-i18n-ph="auth_su_user_ph" placeholder="e.g. rahul_2026 (lowercase letters, numbers, _ or -)" />
+        <label>Username (must be unique)</label>
+        <input id="suUsername" type="text" placeholder="e.g. rahul_2026 (lowercase letters, numbers, _ or -)" />
       </div>
       <div class="auth-field">
-        <label data-i18n="auth_su_email">Valid Email Address (verification link will be sent)</label>
+        <label>Valid Email Address (verification link will be sent)</label>
         <input id="suEmail" type="email" placeholder="example@gmail.com" />
       </div>
       <div class="auth-field">
-        <label data-i18n="auth_su_phone">Mobile Number (saved in profile)</label>
+        <label>Mobile Number (saved in profile)</label>
         <div class="phone-row">
           <span class="phone-prefix">+91</span>
           <input id="suPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" />
         </div>
-        <small style="font-size:11px;color:var(--muted);" data-i18n="auth_su_phone_hint">* Email link verification is active; phone number is saved to your profile.</small>
+        <small style="font-size:11px;color:var(--muted);">* Email link verification is active; phone number is saved to your profile.</small>
       </div>
       <div class="auth-field" id="suCapitalWrap">
-        <label data-i18n="auth_su_cap">Starting Virtual Capital (₹)</label>
+        <label>Starting Virtual Capital (₹)</label>
         <div class="cap-presets">
           <button type="button" class="cap-chip" onclick="selectCapitalPreset(5000, this)">₹5,000</button>
           <button type="button" class="cap-chip active" onclick="selectCapitalPreset(10000, this)">₹10,000</button>
@@ -118,15 +111,15 @@
         <input id="suCapital" type="number" min="1000" max="10000000" step="500" value="10000" placeholder="Enter any amount (e.g. 15000)" />
       </div>
       <div class="auth-field">
-        <label data-i18n="auth_su_pwd">Create Password (minimum 8 characters)</label>
+        <label>Create Password (minimum 8 characters)</label>
         <input id="suPassword" type="password" autocomplete="new-password" placeholder="Min 8 chars (letters + numbers)" />
       </div>
       <div class="auth-field">
-        <label data-i18n="auth_su_cpwd">Confirm Password</label>
+        <label>Confirm Password</label>
         <input id="suConfirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" onkeydown="if(event.key==='Enter') handleSignUp()" />
       </div>
 
-      <button type="button" class="btn-run" id="suSubmitBtn" data-i18n="auth_su_btn" onclick="handleSignUp()">📧 Send Verification Link</button>
+      <button type="button" class="btn-run" id="suSubmitBtn" onclick="handleSignUp()">📧 Send Verification Link</button>
       <div id="suMsg" class="auth-msg"></div>
     </div>
 
@@ -186,7 +179,7 @@
       <span id="authServerStatus" style="font-size:12px;color:#15803d;font-weight:600;">✅ Server Connected (Supabase Auth Ready)</span>
       <button type="button" id="authSetupFallbackBtn" class="pill" style="display:none;font-size:11.5px;padding:4px 10px;" onclick="openSetupPublic()">⚙️ Server Setup</button>
     </div>
-    <div class="auth-disclaimer" data-i18n="auth_disclaimer">
+    <div class="auth-disclaimer">
       🛡️ Privacy &amp; Disclaimer: SafeYield AI is a personal portfolio tracker, virtual sandbox &amp; educational research tool — NOT SEBI-registered investment advice. Your data stays private to your account.
     </div>
   </div>
@@ -924,6 +917,20 @@
 
     <div class="pwd-change-box" style="margin-top:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:700;">🌐 App Language</span>
+        <select id="langSelectProfile" class="lang-select" onchange="setAppLanguage(this.value)" title="Change App Language">
+          <option value="en">🌐 English</option>
+          <option value="bn">🇮🇳 বাংলা</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+          <option value="mr">🇮🇳 मराठी</option>
+          <option value="ta">🇮🇳 தமிழ்</option>
+          <option value="te">🇮🇳 తెలుగు</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="pwd-change-box" style="margin-top:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="font-size:13px;font-weight:700;">🔐 View-Only App Lock PIN</span>
         <span id="profPinStatusTag" class="tag tag-cat">Not Set</span>
       </div>
@@ -1311,7 +1318,7 @@
 </div>
 
 <script src="./config.js"></script>
-<script src="./i18n.js?v=6.4.2"></script>
-<script src="./app.js?v=6.4.2"></script>
+<script src="./i18n.js?v=6.4.3"></script>
+<script src="./app.js?v=6.4.3"></script>
 </body>
 </html>

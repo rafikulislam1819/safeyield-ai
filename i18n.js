@@ -456,13 +456,14 @@ function t(key) {
 
 function applyTranslations() {
   document.documentElement.lang = currentLang;
-  document.querySelectorAll('[data-i18n]').forEach((el) => {
+  const appRoot = document.getElementById('appShell') || document;
+  appRoot.querySelectorAll('[data-i18n]').forEach((el) => {
     const k = el.getAttribute('data-i18n');
     if (!k) return;
     const val = t(k);
     if (val) el.textContent = val;
   });
-  document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
+  appRoot.querySelectorAll('[data-i18n-ph]').forEach((el) => {
     const k = el.getAttribute('data-i18n-ph');
     if (!k) return;
     const val = t(k);
@@ -470,8 +471,8 @@ function applyTranslations() {
   });
   const selApp = document.getElementById('langSelectApp');
   if (selApp && selApp.value !== currentLang) selApp.value = currentLang;
-  const selAuth = document.getElementById('langSelectAuth');
-  if (selAuth && selAuth.value !== currentLang) selAuth.value = currentLang;
+  const selProf = document.getElementById('langSelectProfile');
+  if (selProf && selProf.value !== currentLang) selProf.value = currentLang;
 
   // Sync dynamic button labels that depend on state
   if (typeof applyDarkMode === 'function') applyDarkMode();

@@ -1799,7 +1799,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
 
   async function sbAuthCall(path, bodyObj) {
     const c = getCfg();
-    if (!c.key) throw new Error('আগে ⚙️ সার্ভার সেটআপে Supabase Key সেভ করুন।');
+    if (!c.key) throw new Error('Please configure your Supabase Key in Server Setup first.');
     const r = await fetchWithTimeout(c.url + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'apikey': c.key },
@@ -1815,8 +1815,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
 
   async function sbUpdatePasswordWithToken(token, newPassword) {
     const c = getCfg();
-    if (!c.key) throw new Error('আগে ⚙️ সার্ভার সেটআপে Supabase Key সেভ করুন।');
-    if (!token) throw new Error('ভেরিফিকেশন টোকেন পাওয়া যায়নি—আবার চেষ্টা করুন।');
+    if (!c.key) throw new Error('Please configure your Supabase Key in Server Setup first.');
+    if (!token) throw new Error('Verification token not found — please try again.');
     const r = await fetchWithTimeout(c.url + '/auth/v1/user', {
       method: 'PUT',
       headers: {
@@ -1854,46 +1854,46 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       forgotCooldown--;
       if (!btn || forgotCooldown <= 0) {
         clearInterval(tick);
-        if (btn) { btn.disabled = false; btn.textContent = '📧 পাসওয়ার্ড রিসেট লিংক পাঠান'; }
+        if (btn) { btn.disabled = false; btn.textContent = '📧 Send Password Reset Link'; }
         return;
       }
       btn.disabled = true;
-      btn.textContent = '⏳ অপেক্ষা করুন (' + toBnNum(forgotCooldown) + ' সে.)';
+      btn.textContent = '⏳ Please wait (' + forgotCooldown + 's)';
     }, 1000);
   }
 
   async function handleForgotPassword() {
     const rawId = (document.getElementById('fpIdentifier').value || '').trim().toLowerCase();
     if (!rawId) {
-      setAuthMsg('fpMsg', '⚠️ আপনার ইউজারনেম বা ইমেইল আইডি দিন।', true);
+      setAuthMsg('fpMsg', '⚠️ Please enter your username or email address.', true);
       return;
     }
     const btn = document.getElementById('fpSubmitBtn');
     btn.disabled = true;
-    btn.textContent = '⏳ লিংক পাঠানো হচ্ছে...';
+    btn.textContent = '⏳ Sending reset link...';
     setAuthMsg('fpMsg', '', false);
     try {
       let emailToUse = rawId;
       if (!rawId.includes('@')) {
         const resolved = await callAutopilotApi({ mode: 'resolve_login', username: rawId }, 15000);
-        if (!resolved.email) throw new Error('এই ইউজারনেম খুঁজে পাওয়া যায়নি।');
+        if (!resolved.email) throw new Error('Username not found. Please check and try again.');
         emailToUse = resolved.email;
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailToUse)) {
-        throw new Error('একটি সঠিক ইমেইল আইডি দিন।');
+        throw new Error('Please enter a valid email address.');
       }
 
       const redirectUrl = window.location.origin + window.location.pathname;
       await sbAuthCall('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirectUrl), {
         email: emailToUse
       });
-      setAuthMsg('fpMsg', '✅ ' + emailToUse + ' ঠিকানায় পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইনবক্স (বা Spam ফোল্ডার) খুলে "Reset Password" লিংকে ক্লিক করে নতুন পাসওয়ার্ড দিন।', false);
+      setAuthMsg('fpMsg', '✅ Password reset link sent to ' + emailToUse + '. Check your inbox (or Spam folder) and click Reset Password.', false);
       startForgotCooldown();
     } catch (e) {
-      let m = e.message || 'লিংক পাঠাতে সমস্যা হয়েছে';
-      if (/rate limit|too many/i.test(m)) m = 'কিছুক্ষণ আগে লিংক পাঠানো হয়েছে—১ মিনিট পর আবার চেষ্টা করুন।';
+      let m = e.message || 'Could not send reset link.';
+      if (/rate limit|too many/i.test(m)) m = 'A link was sent recently — please wait 1 minute before trying again.';
       setAuthMsg('fpMsg', '❌ ' + m, true);
       btn.disabled = false;
-      btn.textContent = '📧 পাসওয়ার্ড রিসেট লিংক পাঠান';
+      btn.textContent = '📧 Send Password Reset Link';
     }
   }
 
@@ -1920,20 +1920,20 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const p1 = document.getElementById('rpNewPassword').value || '';
     const p2 = document.getElementById('rpConfirmPassword').value || '';
     if (p1.length < 8) {
-      setAuthMsg('rpMsg', '⚠️ নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।', true);
+      setAuthMsg('rpMsg', '⚠️ New password must be at least 8 characters long.', true);
       return;
     }
     if (p1 !== p2) {
-      setAuthMsg('rpMsg', '⚠️ নতুন পাসওয়ার্ড এবং কনফার্ম পাসওয়ার্ড মেলেনি।', true);
+      setAuthMsg('rpMsg', '⚠️ New password and confirm password do not match.', true);
       return;
     }
     if (!recoveryAccessToken) {
-      setAuthMsg('rpMsg', '⚠️ রিসেট সেশনের মেয়াদ শেষ হয়েছে—আবার Forgot Password থেকে লিংক নিন।', true);
+      setAuthMsg('rpMsg', '⚠️ Reset session expired — request a new link from Forgot Password.', true);
       return;
     }
     const btn = document.getElementById('rpSubmitBtn');
     btn.disabled = true;
-    btn.textContent = '⏳ পাসওয়ার্ড সেভ হচ্ছে...';
+    btn.textContent = '⏳ Saving password...';
     setAuthMsg('rpMsg', '', false);
     try {
       const uRes = await sbUpdatePasswordWithToken(recoveryAccessToken, p1);
@@ -1942,15 +1942,15 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       document.getElementById('rpConfirmPassword').value = '';
       switchAuthTab('signin');
       if (uRes && uRes.email) document.getElementById('siIdentifier').value = uRes.email;
-      setAuthMsg('siMsg', '✅ পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে সাইন ইন করুন।', false);
+      setAuthMsg('siMsg', '✅ Password updated successfully! Sign in with your new password.', false);
       setTimeout(() => document.getElementById('siPassword').focus(), 100);
     } catch (e) {
-      let m = e.message || 'পাসওয়ার্ড আপডেট ব্যর্থ হয়েছে';
-      if (/different from the old password/i.test(m)) m = 'নতুন পাসওয়ার্ডটি পুরোনো পাসওয়ার্ডের চেয়ে আলাদা হতে হবে।';
+      let m = e.message || 'Password update failed.';
+      if (/different from the old password/i.test(m)) m = 'New password must be different from your current password.';
       setAuthMsg('rpMsg', '❌ ' + m, true);
     } finally {
       btn.disabled = false;
-      btn.textContent = '✅ নতুন পাসওয়ার্ড সেভ করুন';
+      btn.textContent = '✅ Save New Password';
     }
   }
 
@@ -1991,7 +1991,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       setAuthMsg('profPwdMsg', '✅ পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!', false);
     } catch (e) {
       let m = e.message || 'সমস্যা হয়েছে';
-      if (/different from the old password/i.test(m)) m = 'নতুন পাসওয়ার্ডটি পুরোনো পাসওয়ার্ডের চেয়ে আলাদা হতে হবে।';
+      if (/different from the old password/i.test(m)) m = 'New password must be different from your current password.';
       setAuthMsg('profPwdMsg', '❌ ' + m, true);
     } finally {
       btn.disabled = false;
@@ -2008,39 +2008,39 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const confirmPassword = document.getElementById('suConfirmPassword').value || '';
 
     if (!/^[a-z0-9_-]{3,20}$/.test(username)) {
-      setAuthMsg('suMsg', '⚠️ ইউজারনেম ৩ থেকে ২০ অক্ষরের হতে হবে (শুধু ইংরেজি ছোট হাতের অক্ষর, সংখ্যা, _ বা -)।', true);
+      setAuthMsg('suMsg', '⚠️ Username must be 3–20 characters (lowercase letters, numbers, _ or - only).', true);
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      setAuthMsg('suMsg', '⚠️ একটি সঠিক (Valid) ইমেইল আইডি দিন।', true);
+      setAuthMsg('suMsg', '⚠️ Please enter a valid email address.', true);
       return;
     }
     if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
-      setAuthMsg('suMsg', '⚠️ একটি সঠিক ১০-সংখ্যার ভারতীয় মোবাইল নম্বর দিন (৬, ৭, ৮ বা ৯ দিয়ে শুরু)।', true);
+      setAuthMsg('suMsg', '⚠️ Please enter a valid 10-digit Indian mobile number (starting with 6–9).', true);
       return;
     }
     if (isNaN(capital) || capital < 1000 || capital > 10000000) {
-      setAuthMsg('suMsg', '⚠️ শুরুর মূলধন কমপক্ষে ₹1,000 থেকে ₹1,00,00,000-এর মধ্যে দিন।', true);
+      setAuthMsg('suMsg', '⚠️ Starting capital must be between ₹1,000 and ₹1,00,00,000.', true);
       return;
     }
     if (password.length < 8) {
-      setAuthMsg('suMsg', '⚠️ পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের (Minimum 8 characters) হতে হবে।', true);
+      setAuthMsg('suMsg', '⚠️ Password must be at least 8 characters long.', true);
       return;
     }
     if (password !== confirmPassword) {
-      setAuthMsg('suMsg', '⚠️ Password এবং Confirm Password মেলেনি—আবার মিলিয়ে লিখুন।', true);
+      setAuthMsg('suMsg', '⚠️ Password and Confirm Password do not match.', true);
       return;
     }
 
     const btn = document.getElementById('suSubmitBtn');
     btn.disabled = true;
-    btn.textContent = '⏳ যাচাই করা হচ্ছে...';
+    btn.textContent = '⏳ Verifying...';
     setAuthMsg('suMsg', '', false);
     try {
       // 1. Check username uniqueness
       const chk = await callAutopilotApi({ mode: 'check_username', username, email }, 15000);
       if (!chk.available) {
-        throw new Error(chk.reason || 'এই ইউজারনেম বা ইমেইল ইতিমধ্যেই ব্যবহৃত হয়েছে।');
+        throw new Error(chk.reason || 'This username or email is already registered.');
       }
 
       // 2. Call Supabase Auth SignUp with redirect_to back to this exact page (Default Email Confirm Link)
@@ -2076,7 +2076,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       setAuthMsg('suMsg', '❌ ' + e.message, true);
     } finally {
       btn.disabled = false;
-      btn.textContent = '📧 ভেরিফিকেশন লিংক পাঠান';
+      btn.textContent = '📧 Send Verification Link';
     }
   }
 
@@ -2093,11 +2093,11 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       resendCooldown--;
       if (!btn || resendCooldown <= 0) {
         clearInterval(tick);
-        if (btn) { btn.disabled = false; btn.textContent = '🔄 আবার লিংক পাঠান'; }
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 Resend Link'; }
         return;
       }
       btn.disabled = true;
-      btn.textContent = '⏳ অপেক্ষা করুন (' + toBnNum(resendCooldown) + ' সে.)';
+      btn.textContent = '⏳ Please wait (' + resendCooldown + 's)';
     }, 1000);
   }
 
@@ -2109,10 +2109,10 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
         type: 'signup',
         email: pendingSignUp.email
       });
-      setAuthMsg('otpMsg', '✅ আপনার ইমেইলে নতুন ভেরিফিকেশন লিংক পাঠানো হয়েছে।', false);
+      setAuthMsg('otpMsg', '✅ A new verification link has been sent to your email.', false);
       startResendCooldown();
     } catch (e) {
-      setAuthMsg('otpMsg', '❌ লিংক পাঠাতে সমস্যা: ' + e.message, true);
+      setAuthMsg('otpMsg', '❌ Could not resend link: ' + e.message, true);
     }
   }
 
@@ -2120,7 +2120,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const emailPrefill = (pendingSignUp && pendingSignUp.email) ? pendingSignUp.email : '';
     switchAuthTab('signin');
     if (emailPrefill) document.getElementById('siIdentifier').value = emailPrefill;
-    setAuthMsg('siMsg', '✅ ইমেইল লিংক ক্লিক করা হয়ে থাকলে এখন পাসওয়ার্ড দিয়ে সাইন ইন করুন।', false);
+    setAuthMsg('siMsg', '✅ Once you have clicked the email verification link, sign in below.', false);
     setTimeout(() => document.getElementById('siPassword').focus(), 100);
   }
 
@@ -2152,18 +2152,18 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   async function handleSignIn() {
     const rawId = (document.getElementById('siIdentifier').value || '').trim().toLowerCase();
     const password = document.getElementById('siPassword').value || '';
-    if (!rawId) { setAuthMsg('siMsg', '⚠️ আপনার ইউজারনেম বা ইমেইল আইডি দিন।', true); return; }
-    if (password.length < 8) { setAuthMsg('siMsg', '⚠️ কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।', true); return; }
+    if (!rawId) { setAuthMsg('siMsg', '⚠️ Please enter your username or email address.', true); return; }
+    if (password.length < 8) { setAuthMsg('siMsg', '⚠️ Password must be at least 8 characters.', true); return; }
 
     const btn = document.getElementById('siSubmitBtn');
     btn.disabled = true;
-    btn.textContent = '⏳ সাইন ইন হচ্ছে...';
+    btn.textContent = '⏳ Signing in...';
     setAuthMsg('siMsg', '', false);
     try {
       let emailToUse = rawId;
       if (!rawId.includes('@')) {
         const resolved = await callAutopilotApi({ mode: 'resolve_login', username: rawId }, 15000);
-        if (!resolved.email) throw new Error('এই ইউজারনেম খুঁজে পাওয়া যায়নি।');
+        if (!resolved.email) throw new Error('Username not found. Please check and try again.');
         emailToUse = resolved.email;
       }
 
@@ -2171,7 +2171,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
         email: emailToUse,
         password
       });
-      if (!tRes.access_token) throw new Error('লগইন সফল হয়নি।');
+      if (!tRes.access_token) throw new Error('Sign in failed. Please try again.');
       authSession = { access_token: tRes.access_token, refresh_token: tRes.refresh_token, user: tRes.user };
 
       const profRes = await callAutopilotApi({ mode: 'get_my_profile' }, 18000);
@@ -2182,13 +2182,13 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       showAppShell();
       await refreshAll(true);
     } catch (e) {
-      let m = e.message || 'লগইন ব্যর্থ হয়েছে';
-      if (/email not confirmed/i.test(m)) m = 'আপনার ইমেইলের ভেরিফিকেশন লিংকে এখনো ক্লিক করা হয়নি। ইনবক্স বা Spam ফোল্ডার চেক করুন।';
-      else if (/invalid login credentials/i.test(m)) m = 'ইউজারনেম/ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।';
+      let m = e.message || 'Sign in failed.';
+      if (/email not confirmed/i.test(m)) m = 'Your email is not verified yet. Please check your inbox or Spam folder and click the confirmation link.';
+      else if (/invalid login credentials/i.test(m)) m = 'Invalid username/email or password.';
       setAuthMsg('siMsg', '❌ ' + m, true);
     } finally {
       btn.disabled = false;
-      btn.textContent = '🔓 সাইন ইন করুন';
+      btn.textContent = '🔓 Sign In';
     }
   }
 
@@ -2203,7 +2203,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       if (errDesc) {
         showAuthScreen();
         switchAuthTab('signin');
-        setAuthMsg('siMsg', '⚠️ ইমেইল লিংকটির মেয়াদ শেষ হয়েছে বা আগে ব্যবহৃত হয়েছে (' + errDesc + ')। ইতিমধ্যে ভেরিফাই হয়ে থাকলে সরাসরি সাইন ইন করুন।', true);
+        setAuthMsg('siMsg', '⚠️ Verification link expired or already used (' + errDesc + '). If already verified, please Sign In below.', true);
         return;
       }
 
@@ -2225,7 +2225,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
         } catch (e) {
           showAuthScreen();
           switchAuthTab('signin');
-          setAuthMsg('siMsg', '⚠️ ইমেইল ভেরিফাই হয়েছে, তবে প্রোফাইল লোডে সমস্যা: ' + e.message + ' — অনুগ্রহ করে সাইন ইন করুন।', true);
+          setAuthMsg('siMsg', '⚠️ Email verified, but profile sync had an issue: ' + e.message + ' — please Sign In.', true);
           return;
         }
       }
@@ -2298,6 +2298,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
           '<button type="button" class="pill active" style="font-size:12px;padding:5px 11px;" onclick="openCreatePinModal(false)">➕ Create View-Only PIN</button>';
       }
     }
+    const lp = document.getElementById('langSelectProfile');
+    if (lp && typeof currentLang !== 'undefined') lp.value = currentLang;
     document.getElementById('profileModal').classList.add('open');
   }
 
@@ -2438,38 +2440,122 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   }
 
 
-  // ===== LOGIN SCREEN ANIMATED AI FINTECH CANVAS BACKGROUND =====
+  // ===== LOGIN SCREEN INTERACTIVE MOUSE-REACTIVE AI CONSTELLATION CANVAS (v6.4.3) =====
   let authBgRaf = null;
   let authBgNodes = [];
   let authBgParticles = [];
-  let authBgResizeBound = false;
+  let authBgRipples = [];
+  let authBgEventsBound = false;
+  const authMouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false, nx: 0, ny: 0 };
 
   function initAuthBgScene(w, h) {
     authBgNodes = [];
-    const nodeCount = w < 720 ? 22 : 38;
-    const regionW = w < 720 ? w * 0.95 : w * 0.42;
-    const regionH = w < 720 ? h * 0.42 : h * 0.56;
+    const nodeCount = w < 720 ? 38 : 82;
     for (let i = 0; i < nodeCount; i++) {
+      // Distribute nicely across full viewport with extra density on both left and right sides of the login card
+      let x = Math.random() * w;
+      if (w >= 860 && i < Math.floor(nodeCount * 0.72)) {
+        x = (i % 2 === 0)
+          ? (Math.random() * (w * 0.36))
+          : (w * 0.64 + Math.random() * (w * 0.36));
+      }
       authBgNodes.push({
-        x: Math.random() * regionW,
-        y: Math.random() * regionH + h * 0.04,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.24,
-        r: 1.8 + Math.random() * 2.6,
-        phase: Math.random() * Math.PI * 2
+        x,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.52,
+        vy: (Math.random() - 0.5) * 0.46,
+        r: 1.8 + Math.random() * 2.3,
+        phase: Math.random() * Math.PI * 2,
+        accent: i % 5 === 0
       });
     }
     authBgParticles = [];
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 40; i++) {
       authBgParticles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        vy: -0.15 - Math.random() * 0.35,
-        r: 0.9 + Math.random() * 1.9,
-        alpha: 0.18 + Math.random() * 0.55,
+        vy: -0.14 - Math.random() * 0.32,
+        r: 0.9 + Math.random() * 1.8,
+        alpha: 0.16 + Math.random() * 0.48,
         phase: Math.random() * Math.PI * 2
       });
     }
+  }
+
+  function bindAuthBgInteraction() {
+    if (authBgEventsBound) return;
+    authBgEventsBound = true;
+
+    const isAuthVisible = () => {
+      const sh = document.getElementById('authShell');
+      return sh && sh.style.display !== 'none';
+    };
+
+    window.addEventListener('resize', () => {
+      if (authBgRaf) initAuthBgScene(window.innerWidth, window.innerHeight);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isAuthVisible()) return;
+      authMouse.tx = e.clientX;
+      authMouse.ty = e.clientY;
+      if (!authMouse.active) {
+        authMouse.x = e.clientX;
+        authMouse.y = e.clientY;
+      }
+      authMouse.active = true;
+      authMouse.nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      authMouse.ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+    }, { passive: true });
+
+    window.addEventListener('mouseleave', () => {
+      authMouse.active = false;
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isAuthVisible() || !e.touches || !e.touches[0]) return;
+      const t0 = e.touches[0];
+      authMouse.tx = t0.clientX;
+      authMouse.ty = t0.clientY;
+      if (!authMouse.active) { authMouse.x = t0.clientX; authMouse.y = t0.clientY; }
+      authMouse.active = true;
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      authMouse.active = false;
+    }, { passive: true });
+
+    window.addEventListener('click', (e) => {
+      if (!isAuthVisible()) return;
+      // Only trigger click ripple when clicking the interactive backdrop outside the login card
+      if (e.target && e.target.closest && e.target.closest('.auth-card')) return;
+      authBgRipples.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 135, alpha: 0.72 });
+      // Gently burst nearby nodes outward and spawn 3 luminous particles
+      for (let i = 0; i < authBgNodes.length; i++) {
+        const n = authBgNodes[i];
+        const dx = n.x - e.clientX, dy = n.y - e.clientY;
+        const d = Math.hypot(dx, dy);
+        if (d > 2 && d < 160) {
+          const push = (1 - d / 160) * 1.45;
+          n.vx += (dx / d) * push;
+          n.vy += (dy / d) * push;
+        }
+      }
+      if (authBgNodes.length < 98) {
+        for (let k = 0; k < 3; k++) {
+          const ang = Math.random() * Math.PI * 2;
+          authBgNodes.push({
+            x: e.clientX + Math.cos(ang) * 12,
+            y: e.clientY + Math.sin(ang) * 12,
+            vx: Math.cos(ang) * (0.6 + Math.random() * 0.6),
+            vy: Math.sin(ang) * (0.6 + Math.random() * 0.6),
+            r: 2.0 + Math.random() * 1.8,
+            phase: Math.random() * Math.PI * 2,
+            accent: k === 0
+          });
+        }
+      }
+    });
   }
 
   function drawGlowingShield(ctx, cx, cy, scale, t) {
@@ -2485,42 +2571,30 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       ctx.beginPath();
       ctx.arc(0, 0, rad, 0, Math.PI * 2);
       ctx.strokeStyle = ring % 2 === 0
-        ? 'rgba(45, 212, 191, ' + (0.34 - ring * 0.05) + ')'
-        : 'rgba(16, 185, 129, ' + (0.42 - ring * 0.07) + ')';
-      ctx.lineWidth = ring === 1 ? 2.2 : 1.3;
+        ? 'rgba(45, 212, 191, ' + (0.30 - ring * 0.045) + ')'
+        : 'rgba(16, 185, 129, ' + (0.36 - ring * 0.06) + ')';
+      ctx.lineWidth = ring === 1 ? 2.1 : 1.2;
       if (ring === 3) ctx.setLineDash([10 * scale, 8 * scale]);
       else ctx.setLineDash([]);
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    // Rotating radar sweep arc
     const sweep = (t * 0.55) % (Math.PI * 2);
     ctx.beginPath();
     ctx.arc(0, 0, 122 * scale, sweep, sweep + 1.15);
-    ctx.strokeStyle = 'rgba(110, 231, 183, 0.72)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(110, 231, 183, 0.68)';
+    ctx.lineWidth = 2.8;
     ctx.stroke();
-
-    // Radial spokes
-    for (let a = 0; a < 12; a++) {
-      const ang = (a * Math.PI) / 6 + t * 0.08;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * 46 * scale, Math.sin(ang) * 46 * scale);
-      ctx.lineTo(Math.cos(ang) * 148 * scale, Math.sin(ang) * 148 * scale);
-      ctx.strokeStyle = 'rgba(45, 212, 191, 0.14)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
     ctx.restore();
 
     // Ambient halo behind shield
-    const halo = ctx.createRadialGradient(0, -4 * scale, 10 * scale, 0, -4 * scale, 96 * scale);
-    halo.addColorStop(0, 'rgba(45, 212, 191, 0.36)');
-    halo.addColorStop(0.55, 'rgba(16, 185, 129, 0.14)');
+    const halo = ctx.createRadialGradient(0, -4 * scale, 10 * scale, 0, -4 * scale, 92 * scale);
+    halo.addColorStop(0, 'rgba(45, 212, 191, 0.30)');
+    halo.addColorStop(0.55, 'rgba(16, 185, 129, 0.12)');
     halo.addColorStop(1, 'rgba(16, 185, 129, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(0, -4 * scale, 96 * scale, 0, Math.PI * 2);
+    ctx.arc(0, -4 * scale, 92 * scale, 0, Math.PI * 2);
     ctx.fill();
 
     // Shield Path
@@ -2536,44 +2610,29 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     ctx.closePath();
 
     const shieldGrad = ctx.createLinearGradient(-50 * s, -65 * s, 50 * s, 65 * s);
-    shieldGrad.addColorStop(0, 'rgba(45, 212, 191, 0.28)');
-    shieldGrad.addColorStop(0.5, 'rgba(15, 118, 110, 0.38)');
-    shieldGrad.addColorStop(1, 'rgba(6, 78, 59, 0.48)');
+    shieldGrad.addColorStop(0, 'rgba(45, 212, 191, 0.24)');
+    shieldGrad.addColorStop(0.5, 'rgba(15, 118, 110, 0.34)');
+    shieldGrad.addColorStop(1, 'rgba(6, 78, 59, 0.44)');
     ctx.fillStyle = shieldGrad;
-    ctx.shadowColor = 'rgba(52, 211, 153, 0.8)';
-    ctx.shadowBlur = 22;
+    ctx.shadowColor = 'rgba(52, 211, 153, 0.72)';
+    ctx.shadowBlur = 20;
     ctx.fill();
-    ctx.lineWidth = 2.4 * s;
-    ctx.strokeStyle = 'rgba(167, 243, 208, 0.88)';
+    ctx.lineWidth = 2.3 * s;
+    ctx.strokeStyle = 'rgba(167, 243, 208, 0.84)';
     ctx.stroke();
 
-    // Inner shield rim
-    ctx.shadowBlur = 0;
-    ctx.beginPath();
-    ctx.moveTo(0, -56 * s);
-    ctx.bezierCurveTo(26 * s, -44 * s, 44 * s, -41 * s, 47 * s, -34 * s);
-    ctx.bezierCurveTo(47 * s, 10 * s, 30 * s, 39 * s, 0, 56 * s);
-    ctx.bezierCurveTo(-30 * s, 39 * s, -47 * s, 10 * s, -47 * s, -34 * s);
-    ctx.bezierCurveTo(-44 * s, -41 * s, -26 * s, -44 * s, 0, -56 * s);
-    ctx.closePath();
-    ctx.strokeStyle = 'rgba(110, 231, 183, 0.35)';
-    ctx.lineWidth = 1.1 * s;
-    ctx.stroke();
-
-    // Padlock Shackle
+    // Padlock Shackle & Body
+    ctx.shadowBlur = 10;
     ctx.beginPath();
     ctx.arc(0, -14 * s, 13 * s, Math.PI, 0, false);
     ctx.lineTo(13 * s, -2 * s);
     ctx.moveTo(-13 * s, -14 * s);
     ctx.lineTo(-13 * s, -2 * s);
     ctx.strokeStyle = '#d1fae5';
-    ctx.lineWidth = 4.2 * s;
+    ctx.lineWidth = 4.0 * s;
     ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(110, 231, 183, 0.85)';
-    ctx.shadowBlur = 12;
     ctx.stroke();
 
-    // Padlock Body
     const bw = 38 * s, bh = 30 * s, bx = -bw / 2, by = -3 * s, br = 6 * s;
     ctx.beginPath();
     ctx.moveTo(bx + br, by);
@@ -2586,17 +2645,15 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     ctx.lineTo(bx, by + br);
     ctx.quadraticCurveTo(bx, by, bx + br, by);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(209, 250, 229, 0.92)';
+    ctx.fillStyle = 'rgba(209, 250, 229, 0.90)';
     ctx.fill();
 
-    // Keyhole
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#064e3b';
     ctx.beginPath();
     ctx.arc(0, 9 * s, 4 * s, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillRect(-1.8 * s, 10 * s, 3.6 * s, 9 * s);
-
     ctx.restore();
   }
 
@@ -2605,57 +2662,35 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     ctx.translate(x, y);
     ctx.transform(1, -0.055, 0, 1, 0, 0);
 
-    // Glass panel backdrop
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, 'rgba(6, 78, 59, 0.24)');
-    grad.addColorStop(1, 'rgba(15, 23, 42, 0.10)');
+    grad.addColorStop(0, 'rgba(6, 78, 59, 0.20)');
+    grad.addColorStop(1, 'rgba(15, 23, 42, 0.08)');
     ctx.fillStyle = grad;
-    ctx.strokeStyle = 'rgba(45, 212, 191, 0.24)';
+    ctx.strokeStyle = 'rgba(45, 212, 191, 0.22)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(0, 0, w, h, 14) : ctx.rect(0, 0, w, h);
     ctx.fill();
     ctx.stroke();
 
-    // Grid lines
-    ctx.strokeStyle = 'rgba(45, 212, 191, 0.11)';
+    ctx.strokeStyle = 'rgba(45, 212, 191, 0.09)';
     ctx.lineWidth = 1;
     for (let i = 1; i <= 5; i++) {
       const gy = (h / 6) * i;
-      ctx.beginPath();
-      ctx.moveTo(14, gy);
-      ctx.lineTo(w - 14, gy);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(14, gy); ctx.lineTo(w - 14, gy); ctx.stroke();
     }
-    for (let j = 1; j <= 8; j++) {
-      const gx = (w / 9) * j;
-      ctx.beginPath();
-      ctx.moveTo(gx, 16);
-      ctx.lineTo(gx, h - 14);
-      ctx.stroke();
-    }
-
-    // Subtle SafeYield AI chart header
     ctx.fillStyle = 'rgba(167, 243, 208, 0.55)';
     ctx.font = '600 12px system-ui, sans-serif';
     ctx.fillText('SafeYield AI • Live Quant Feed', 18, 24);
 
-    // Rising candlesticks
     const candles = [
-      [0.16, 0.28, 0.12, 0.34, true],
-      [0.26, 0.22, 0.18, 0.32, false],
-      [0.24, 0.36, 0.20, 0.42, true],
-      [0.34, 0.45, 0.30, 0.52, true],
-      [0.44, 0.38, 0.34, 0.49, false],
-      [0.40, 0.54, 0.36, 0.60, true],
-      [0.52, 0.62, 0.48, 0.68, true],
-      [0.60, 0.55, 0.50, 0.66, false],
-      [0.56, 0.72, 0.52, 0.78, true],
-      [0.70, 0.64, 0.60, 0.76, false],
-      [0.66, 0.80, 0.61, 0.86, true],
-      [0.78, 0.88, 0.73, 0.94, true],
-      [0.84, 0.78, 0.74, 0.90, false],
-      [0.80, 0.91, 0.76, 0.96, true]
+      [0.16, 0.28, 0.12, 0.34, true], [0.26, 0.22, 0.18, 0.32, false],
+      [0.24, 0.36, 0.20, 0.42, true], [0.34, 0.45, 0.30, 0.52, true],
+      [0.44, 0.38, 0.34, 0.49, false], [0.40, 0.54, 0.36, 0.60, true],
+      [0.52, 0.62, 0.48, 0.68, true], [0.60, 0.55, 0.50, 0.66, false],
+      [0.56, 0.72, 0.52, 0.78, true], [0.70, 0.64, 0.60, 0.76, false],
+      [0.66, 0.80, 0.61, 0.86, true], [0.78, 0.88, 0.73, 0.94, true],
+      [0.84, 0.78, 0.74, 0.90, false], [0.80, 0.91, 0.76, 0.96, true]
     ];
     const padX = 24, padY = 34;
     const cw = (w - padX * 2) / candles.length;
@@ -2664,88 +2699,65 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
 
     candles.forEach((c, idx) => {
       const wave = Math.sin(t * 1.1 + idx * 0.45) * 0.015;
-      const open = c[0] + wave;
-      const close = c[1] + wave;
-      const low = Math.min(c[2] + wave, open, close);
-      const high = Math.max(c[3] + wave, open, close);
+      const open = c[0] + wave, close = c[1] + wave;
+      const low = Math.min(c[2] + wave, open, close), high = Math.max(c[3] + wave, open, close);
       const bull = c[4];
-
       const cx = padX + idx * cw + cw * 0.5;
-      const yHigh = padY + ch * (1 - high);
-      const yLow = padY + ch * (1 - low);
-      const yTop = padY + ch * (1 - Math.max(open, close));
-      const yBot = padY + ch * (1 - Math.min(open, close));
+      const yHigh = padY + ch * (1 - high), yLow = padY + ch * (1 - low);
+      const yTop = padY + ch * (1 - Math.max(open, close)), yBot = padY + ch * (1 - Math.min(open, close));
       linePts.push([cx, (yTop + yBot) * 0.5]);
 
-      ctx.strokeStyle = bull ? 'rgba(52, 211, 153, 0.85)' : 'rgba(45, 212, 191, 0.52)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(cx, yHigh);
-      ctx.lineTo(cx, yLow);
-      ctx.stroke();
+      ctx.strokeStyle = bull ? 'rgba(52, 211, 153, 0.80)' : 'rgba(45, 212, 191, 0.48)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, yHigh); ctx.lineTo(cx, yLow); ctx.stroke();
 
-      ctx.fillStyle = bull ? 'rgba(16, 185, 129, 0.85)' : 'rgba(13, 148, 136, 0.45)';
-      ctx.shadowColor = bull ? 'rgba(52, 211, 153, 0.65)' : 'transparent';
-      ctx.shadowBlur = bull ? 10 : 0;
+      ctx.fillStyle = bull ? 'rgba(16, 185, 129, 0.80)' : 'rgba(13, 148, 136, 0.42)';
       ctx.fillRect(cx - cw * 0.28, yTop, cw * 0.56, Math.max(4, yBot - yTop));
-      ctx.shadowBlur = 0;
     });
 
-    // Smooth glowing trendline
     ctx.beginPath();
-    linePts.forEach((p, idx) => {
-      if (idx === 0) ctx.moveTo(p[0], p[1]);
-      else ctx.lineTo(p[0], p[1]);
-    });
-    ctx.strokeStyle = 'rgba(167, 243, 208, 0.82)';
+    linePts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+    ctx.strokeStyle = 'rgba(167, 243, 208, 0.78)';
     ctx.lineWidth = 2;
-    ctx.shadowColor = 'rgba(52, 211, 153, 0.9)';
-    ctx.shadowBlur = 12;
+    ctx.shadowColor = 'rgba(52, 211, 153, 0.85)';
+    ctx.shadowBlur = 10;
     ctx.stroke();
     ctx.shadowBlur = 0;
-
     ctx.restore();
   }
 
   function drawLeftCandles(ctx, w, h, t) {
     ctx.save();
     const bars = [0.22, 0.30, 0.26, 0.38, 0.44, 0.35, 0.50, 0.58, 0.48, 0.64, 0.72, 0.60];
-    const areaW = w < 720 ? w * 0.85 : w * 0.38;
+    const areaW = w < 720 ? w * 0.85 : w * 0.36;
     const step = areaW / bars.length;
     const baseY = h + 8;
 
-    // Subtle rising trend curve behind left candlesticks
     ctx.beginPath();
     bars.forEach((b, i) => {
       const wave = Math.sin(t * 0.9 + i * 0.5) * 0.018;
       const x = 18 + i * step + step * 0.5;
-      const y = baseY - (b + wave) * h * 0.44;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      const y = baseY - (b + wave) * h * 0.42;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = 'rgba(45, 212, 191, 0.35)';
+    ctx.strokeStyle = 'rgba(45, 212, 191, 0.30)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     bars.forEach((b, i) => {
       const wave = Math.sin(t * 0.9 + i * 0.5) * 0.018;
-      const bh = (b + wave) * h * 0.40;
+      const bh = (b + wave) * h * 0.38;
       const x = 18 + i * step + step * 0.25;
-      const bw = Math.max(6, step * 0.42);
+      const bw = Math.max(6, step * 0.40);
       const topY = baseY - bh;
 
-      // Wick
-      ctx.strokeStyle = 'rgba(110, 231, 183, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(x + bw / 2, topY - 26);
-      ctx.lineTo(x + bw / 2, baseY);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.38)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x + bw / 2, topY - 24); ctx.lineTo(x + bw / 2, baseY); ctx.stroke();
 
-      // Glowing bar
       const g = ctx.createLinearGradient(0, topY, 0, baseY);
-      g.addColorStop(0, 'rgba(52, 211, 153, 0.72)');
-      g.addColorStop(0.45, 'rgba(16, 185, 129, 0.28)');
+      g.addColorStop(0, 'rgba(52, 211, 153, 0.62)');
+      g.addColorStop(0.45, 'rgba(16, 185, 129, 0.22)');
       g.addColorStop(1, 'rgba(6, 78, 59, 0.02)');
       ctx.fillStyle = g;
       ctx.fillRect(x, topY, bw, bh);
@@ -2775,83 +2787,181 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const t = (nowMs || 0) * 0.001;
+    // Smooth cursor lerp
+    if (authMouse.active) {
+      authMouse.x += (authMouse.tx - authMouse.x) * 0.22;
+      authMouse.y += (authMouse.ty - authMouse.y) * 0.22;
+    }
 
-    // 1. Subtle Cyber Perspective Floor Grid
+    const t = (nowMs || 0) * 0.001;
+    const px = authMouse.active ? authMouse.nx * 10 : 0;
+    const py = authMouse.active ? authMouse.ny * 8 : 0;
+
+    // 1. Subtle Fintech Floor Grid
     ctx.save();
-    ctx.strokeStyle = 'rgba(45, 212, 191, 0.06)';
+    ctx.strokeStyle = 'rgba(45, 212, 191, 0.05)';
     ctx.lineWidth = 1;
     const gridGap = 48;
-    for (let gx = 0; gx < w; gx += gridGap) {
-      ctx.beginPath();
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, h);
-      ctx.stroke();
-    }
-    for (let gy = 0; gy < h; gy += gridGap) {
-      ctx.beginPath();
-      ctx.moveTo(0, gy);
-      ctx.lineTo(w, gy);
-      ctx.stroke();
+    for (let gx = 0; gx < w; gx += gridGap) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += gridGap) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+    ctx.restore();
+
+    // 2. Ambient Fintech Elements (Subtle Parallax with Mouse)
+    ctx.save();
+    ctx.translate(-px * 0.45, -py * 0.45);
+    drawLeftCandles(ctx, w, h, t);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(px * 0.65, py * 0.65);
+    if (w >= 860) {
+      const chartW = Math.min(410, w * 0.29);
+      const chartH = Math.min(235, h * 0.32);
+      drawHolographicChart(ctx, w - chartW - 26, Math.max(36, h * 0.12), chartW, chartH, t);
+      const shieldScale = Math.min(1.08, Math.max(0.72, w / 1320));
+      drawGlowingShield(ctx, w * 0.82, h * 0.67, shieldScale, t);
+    } else {
+      drawGlowingShield(ctx, w * 0.82, h * 0.86, 0.55, t);
     }
     ctx.restore();
 
-    // 2. Left AI Neural Network Constellation
-    const maxDist = w < 720 ? 110 : 145;
-    const regionW = w < 720 ? w : w * 0.44;
-    const regionH = w < 720 ? h * 0.46 : h * 0.60;
+    // 3. Soft Glowing Cursor Aura when Mouse Moves Across Backdrop
+    if (authMouse.active) {
+      const aura = ctx.createRadialGradient(authMouse.x, authMouse.y, 4, authMouse.x, authMouse.y, 180);
+      aura.addColorStop(0, 'rgba(45, 212, 191, 0.18)');
+      aura.addColorStop(0.45, 'rgba(16, 185, 129, 0.08)');
+      aura.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(authMouse.x, authMouse.y, 180, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. Full-Screen Interactive Constellation Network (Both Sides — Grab Lines + Live Geometric Triangles)
+    const maxNodeDist = w < 720 ? 115 : 148;
+    const grabDist = w < 720 ? 150 : 195;
+    const nearMouse = [];
+
     for (let i = 0; i < authBgNodes.length; i++) {
       const n = authBgNodes[i];
+      // Dampen burst velocity smoothly back to calm drift
+      const speed = Math.hypot(n.vx, n.vy);
+      if (speed > 0.72) { n.vx *= 0.975; n.vy *= 0.975; }
+
+      // Subtle magnetic drift toward mouse cursor when close
+      if (authMouse.active) {
+        const mdx = authMouse.x - n.x, mdy = authMouse.y - n.y;
+        const md = Math.hypot(mdx, mdy);
+        if (md < grabDist) {
+          nearMouse.push({ node: n, dist: md });
+          if (md > 34) {
+            n.x += (mdx / md) * 0.22;
+            n.y += (mdy / md) * 0.22;
+          }
+        }
+      }
+
       n.x += n.vx;
       n.y += n.vy;
-      if (n.x < 10 || n.x > regionW) n.vx *= -1;
-      if (n.y < 14 || n.y > regionH) n.vy *= -1;
+      if (n.x < 8) { n.x = 8; n.vx = Math.abs(n.vx); }
+      else if (n.x > w - 8) { n.x = w - 8; n.vx = -Math.abs(n.vx); }
+      if (n.y < 8) { n.y = 8; n.vy = Math.abs(n.vy); }
+      else if (n.y > h - 8) { n.y = h - 8; n.vy = -Math.abs(n.vy); }
     }
+
+    // Node-to-Node Connecting Lines across entire background
     for (let i = 0; i < authBgNodes.length; i++) {
       const a = authBgNodes[i];
       for (let j = i + 1; j < authBgNodes.length; j++) {
         const b = authBgNodes[j];
         const dx = a.x - b.x, dy = a.y - b.y;
+        if (Math.abs(dx) > maxNodeDist || Math.abs(dy) > maxNodeDist) continue;
         const dist = Math.hypot(dx, dy);
-        if (dist < maxDist) {
-          const alpha = (1 - dist / maxDist) * 0.42;
+        if (dist < maxNodeDist) {
+          const alpha = (1 - dist / maxNodeDist) * 0.42;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = 'rgba(45, 212, 191, ' + alpha.toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(110, 231, 183, ' + alpha.toFixed(3) + ')';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
       }
     }
+
+    // Interactive Cursor Grab Lines & Dynamic Geometric Triangles (like the video!)
+    if (authMouse.active && nearMouse.length) {
+      // Translucent geometric triangle mesh between cursor and pairs of connected nearby nodes
+      for (let i = 0; i < nearMouse.length; i++) {
+        const a = nearMouse[i].node;
+        const dA = nearMouse[i].dist;
+        const lineAlpha = (1 - dA / grabDist) * 0.85;
+
+        // Crisp glowing grab line from mouse pointer to node
+        ctx.beginPath();
+        ctx.moveTo(authMouse.x, authMouse.y);
+        ctx.lineTo(a.x, a.y);
+        ctx.strokeStyle = 'rgba(167, 243, 208, ' + lineAlpha.toFixed(3) + ')';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Fill subtle translucent triangle when two nearby nodes are also close to each other
+        for (let j = i + 1; j < Math.min(nearMouse.length, i + 6); j++) {
+          const b = nearMouse[j].node;
+          const dAB = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dAB < maxNodeDist * 1.15) {
+            const triAlpha = (1 - Math.max(dA, nearMouse[j].dist) / grabDist) * 0.095;
+            ctx.beginPath();
+            ctx.moveTo(authMouse.x, authMouse.y);
+            ctx.lineTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(45, 212, 191, ' + triAlpha.toFixed(3) + ')';
+            ctx.fill();
+          }
+        }
+      }
+
+      // Crisp cursor hub dot
+      ctx.beginPath();
+      ctx.arc(authMouse.x, authMouse.y, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.92)';
+      ctx.shadowColor = 'rgba(45, 212, 191, 0.95)';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // Draw Glowing Nodes
     for (let i = 0; i < authBgNodes.length; i++) {
       const n = authBgNodes[i];
-      const pulse = 0.65 + 0.35 * Math.sin(t * 2 + n.phase);
+      const pulse = 0.65 + 0.35 * Math.sin(t * 2.1 + n.phase);
+      const boost = (authMouse.active && Math.hypot(authMouse.x - n.x, authMouse.y - n.y) < grabDist) ? 1.35 : 1.0;
       ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r * (0.9 + 0.2 * pulse), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(167, 243, 208, ' + (0.55 + 0.4 * pulse).toFixed(2) + ')';
-      ctx.shadowColor = 'rgba(45, 212, 191, 0.9)';
-      ctx.shadowBlur = 10;
+      ctx.arc(n.x, n.y, n.r * (0.9 + 0.18 * pulse) * boost, 0, Math.PI * 2);
+      ctx.fillStyle = n.accent
+        ? 'rgba(253, 230, 138, ' + (0.62 + 0.35 * pulse).toFixed(2) + ')'
+        : 'rgba(167, 243, 208, ' + (0.55 + 0.40 * pulse).toFixed(2) + ')';
+      ctx.shadowColor = n.accent ? 'rgba(251, 191, 36, 0.85)' : 'rgba(45, 212, 191, 0.9)';
+      ctx.shadowBlur = boost > 1 ? 13 : 8;
       ctx.fill();
     }
     ctx.shadowBlur = 0;
 
-    // 3. Bottom-Left Rising Glowing Candlesticks
-    drawLeftCandles(ctx, w, h, t);
-
-    // 4. Right Side Holographic Chart & Glowing Security Shield (Desktop/Tablet)
-    if (w >= 860) {
-      const chartW = Math.min(430, w * 0.31);
-      const chartH = Math.min(250, h * 0.34);
-      drawHolographicChart(ctx, w - chartW - 26, Math.max(40, h * 0.14), chartW, chartH, t);
-      const shieldScale = Math.min(1.15, Math.max(0.75, w / 1280));
-      drawGlowingShield(ctx, w * 0.81, h * 0.66, shieldScale, t);
-    } else {
-      // Subtle ambient shield on mobile bottom-right
-      drawGlowingShield(ctx, w * 0.82, h * 0.85, 0.58, t);
+    // 5. Click Ripple Rings
+    for (let i = authBgRipples.length - 1; i >= 0; i--) {
+      const rp = authBgRipples[i];
+      rp.r += 3.4;
+      rp.alpha *= 0.93;
+      if (rp.r >= rp.maxR || rp.alpha < 0.02) { authBgRipples.splice(i, 1); continue; }
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(110, 231, 183, ' + rp.alpha.toFixed(3) + ')';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
     }
 
-    // 5. Floating Ambient Data Particles
+    // 6. Floating Ambient Data Particles
     for (let i = 0; i < authBgParticles.length; i++) {
       const p = authBgParticles[i];
       p.y += p.vy;
@@ -2867,12 +2977,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   }
 
   function startAuthBgAnimation() {
-    if (!authBgResizeBound) {
-      authBgResizeBound = true;
-      window.addEventListener('resize', () => {
-        if (authBgRaf) initAuthBgScene(window.innerWidth, window.innerHeight);
-      });
-    }
+    bindAuthBgInteraction();
     if (!authBgRaf) {
       initAuthBgScene(window.innerWidth, window.innerHeight);
       authBgRaf = requestAnimationFrame(renderAuthBgFrame);
@@ -2884,6 +2989,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       cancelAnimationFrame(authBgRaf);
       authBgRaf = null;
     }
+    authMouse.active = false;
   }
 
 
