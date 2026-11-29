@@ -175,7 +175,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const btn = document.getElementById('autoLiveBtn');
     const badge = document.getElementById('autoTimerBadge');
     if (btn) {
-      btn.textContent = autoLiveEnabled ? '⏱️ অটো-লাইভ: ON' : '⏸️ অটো-লাইভ: OFF';
+      btn.textContent = autoLiveEnabled ? (typeof t === 'function' ? t('btn_auto_on') : '⏱️ Auto-Live: ON') : (typeof t === 'function' ? t('btn_auto_off') : '⏸️ Auto-Live: OFF');
       btn.classList.toggle('auto-on', autoLiveEnabled);
       btn.classList.toggle('auto-off', !autoLiveEnabled);
     }
@@ -280,11 +280,11 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const btn = document.getElementById('lockBtn');
     if (!btn) return;
     if (isAdminUnlocked) {
-      btn.textContent = '🔓 আনলকড';
+      btn.textContent = (typeof t === 'function' ? t('btn_unlocked') : '🔓 Unlocked');
       btn.classList.remove('auto-off');
       btn.classList.add('auto-on');
     } else {
-      btn.textContent = '🔒 View-Only';
+      btn.textContent = (typeof t === 'function' ? t('btn_locked') : '🔒 View-Only');
       btn.classList.remove('auto-on');
       btn.classList.add('auto-off');
     }
@@ -376,7 +376,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const headers = { 'Content-Type': 'application/json', 'apikey': c.key };
     if (jwt) headers['Authorization'] = 'Bearer ' + jwt;
     else if (c.key.startsWith('eyJ')) headers['Authorization'] = 'Bearer ' + c.key;
-    const bodyObj = { sync_id: c.syncId, ...payload };
+    const bodyObj = { sync_id: c.syncId, lang: (typeof currentLang !== 'undefined' ? currentLang : 'en'), ...payload };
     if (jwt && !bodyObj.user_jwt) bodyObj.user_jwt = jwt;
     const r = await fetchWithTimeout(c.url + '/functions/v1/ai-autopilot', {
       method: 'POST', headers, body: JSON.stringify(bodyObj)
@@ -424,6 +424,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       logsData = Array.isArray(dash.logs) ? dash.logs : [];
       document.getElementById('lastUpdated').textContent = 'সিঙ্ক: ' + new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       renderAll();
+      maybePromptOnboarding();
       if (alsoFetchLive) fetchLiveRatesOnly(true);
     } catch (e) {
       document.getElementById('lastUpdated').textContent = '⚠️ ' + (e.message || 'নেটওয়ার্ক ধীর');
@@ -495,7 +496,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     btn.textContent = '⏳ লাইভ বাজার, RSI ও কম্পাউন্ডিং বিশ্লেষণ চলছে...';
     msg.textContent = '';
     try {
-      const data = await callAutopilotApi({}, 45000);
+      const data = await callAutopilotApi({ ai_control_mode: getAiControlMode() }, 45000);
       liveMarketOverride = null;
       const lockNote = data.same_day_locked ? ' (আজকের দিন আগেই সম্পন্ন — তাই দিন বাড়ানো হয়নি)' : '';
       msg.innerHTML = '✅ <b>দিন ' + data.day_completed + ' সম্পন্ন</b> (' + (data.brain_mode === 'GEMINI_AI' ? 'Gemini AI' : 'Quant AI Engine') + ') — <b>' + data.strategy_used + '</b>' + lockNote;
@@ -899,7 +900,9 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     }
 
     updatePortfolioModeUI();
+    updateAiControlModeUI();
     updateBinanceRoUI();
+    renderBaselineComparison(st);
     renderLatestDecision(st.latest);
     renderAllocationAndRisk(st);
     renderBrainTab(st.snap);
@@ -1509,11 +1512,11 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const c = getCfg();
     if (c.key) {
       el.style.color = '#15803d';
-      el.textContent = '✅ সার্ভার সংযুক্ত (Supabase Auth প্রস্তুত)';
+      el.textContent = '✅ Server Connected (Supabase Auth Ready)';
       if (fbBtn) fbBtn.style.display = 'none';
     } else {
       el.style.color = '#b45309';
-      el.textContent = '⚠️ সার্ভার কনফিগ পাওয়া যায়নি';
+      el.textContent = '⚠️ Server config not found';
       if (fbBtn) fbBtn.style.display = 'inline-flex';
     }
   }
@@ -2654,7 +2657,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   function applyDarkMode() {
     document.body.classList.toggle('dark-mode', isDarkMode);
     const btn = document.getElementById('themeToggleBtn');
-    if (btn) btn.textContent = isDarkMode ? '☀️ লাইট' : '🌙 ডার্ক';
+    if (btn) btn.textContent = isDarkMode ? (typeof t === 'function' ? t('btn_light') : '☀️ Light') : (typeof t === 'function' ? t('btn_dark') : '🌙 Dark');
   }
 
   function toggleDarkMode() {
@@ -2677,7 +2680,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const mode = getPortfolioMode();
     const btn = document.getElementById('portfolioModeBtn');
     if (btn) {
-      btn.textContent = mode === 'REAL' ? '💎 Real Mode' : '🧪 Paper Mode';
+      btn.textContent = mode === 'REAL' ? (typeof t === 'function' ? t('mode_real') : '💎 Real Mode') : (typeof t === 'function' ? t('mode_paper') : '🧪 Paper Mode');
       btn.classList.toggle('mode-real', mode === 'REAL');
       btn.classList.toggle('mode-paper', mode !== 'REAL');
     }
@@ -3273,8 +3276,503 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     }
   }
 
+
+  // ===== v6.3 FLOATING TOAST NOTIFICATIONS =====
+  let toastTimer = null;
+  function showToast(msg, kind = 'info') {
+    const el = document.getElementById('syToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'sy-toast show' + (kind === 'ok' ? ' ok' : (kind === 'err' ? ' err' : ''));
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.classList.remove('show'); }, 3400);
+  }
+
+  // ===== v6.3 BEGINNER QUICK LEARN GLOSSARY =====
+  let activeLearnKey = '';
+  function showLearnTip(key) {
+    const box = document.getElementById('learnTipAnswer');
+    if (!box) return;
+    if (activeLearnKey === key && box.style.display === 'block') {
+      box.style.display = 'none';
+      activeLearnKey = '';
+      return;
+    }
+    activeLearnKey = key;
+    box.textContent = (typeof t === 'function') ? t(key) : key;
+    box.style.display = 'block';
+  }
+
+  // ===== v6.3 CLEAR DEPOSIT & WITHDRAW BUTTONS + QUICK MODAL =====
+  let modalCashType = 'DEPOSIT';
+
+  function selectWalletCashType(type) {
+    const isDep = type !== 'WITHDRAW';
+    const hid = document.getElementById('cfType');
+    if (hid) hid.value = isDep ? 'DEPOSIT' : 'WITHDRAW';
+    const bDep = document.getElementById('cfBtnDeposit');
+    const bWd = document.getElementById('cfBtnWithdraw');
+    if (bDep) bDep.classList.toggle('active', isDep);
+    if (bWd) bWd.classList.toggle('active', !isDep);
+    const sub = document.getElementById('cfSubmitBtn');
+    if (sub) {
+      sub.textContent = isDep ? '➕ Confirm Deposit' : '➖ Confirm Withdraw';
+      sub.style.background = isDep
+        ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+        : 'linear-gradient(135deg, #e11d48 0%, #be123c 100%)';
+    }
+  }
+
+  function setWalletCashAmt(val) {
+    const inp = document.getElementById('cfAmount');
+    if (inp) inp.value = String(val);
+  }
+
+  function openCashFlowModal(type = 'DEPOSIT') {
+    selectModalCashType(type);
+    const availEl = document.getElementById('modalAvailCash');
+    if (availEl) availEl.textContent = fmt(Number(stateData.cash || 0));
+    const amtEl = document.getElementById('mcfAmount');
+    const noteEl = document.getElementById('mcfNote');
+    if (amtEl) amtEl.value = '';
+    if (noteEl) noteEl.value = '';
+    setAuthMsg('mcfMsg', '', false);
+    document.getElementById('cashFlowModal').classList.add('open');
+    setTimeout(() => { if (amtEl) amtEl.focus(); }, 100);
+  }
+
+  function closeCashFlowModal() {
+    document.getElementById('cashFlowModal').classList.remove('open');
+  }
+
+  function selectModalCashType(type) {
+    modalCashType = type === 'WITHDRAW' ? 'WITHDRAW' : 'DEPOSIT';
+    const isDep = modalCashType === 'DEPOSIT';
+    const bDep = document.getElementById('mcfBtnDep');
+    const bWd = document.getElementById('mcfBtnWd');
+    if (bDep) bDep.classList.toggle('active', isDep);
+    if (bWd) bWd.classList.toggle('active', !isDep);
+    const sub = document.getElementById('mcfSubmitBtn');
+    if (sub) {
+      sub.textContent = isDep ? '➕ Confirm Deposit' : '➖ Confirm Withdraw';
+      sub.style.background = isDep
+        ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+        : 'linear-gradient(135deg, #e11d48 0%, #be123c 100%)';
+    }
+  }
+
+  async function submitModalCashFlow() {
+    const amount_inr = Number(document.getElementById('mcfAmount').value || 0);
+    const note = (document.getElementById('mcfNote').value || '').trim();
+    if (amount_inr < 100) {
+      setAuthMsg('mcfMsg', '⚠️ Please enter at least ₹100.', true);
+      return;
+    }
+    const btn = document.getElementById('mcfSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Saving...';
+    setAuthMsg('mcfMsg', '', false);
+    try {
+      const data = await callAutopilotApi({
+        mode: 'capital_flow',
+        flow_type: modalCashType,
+        amount_inr,
+        note: note || (modalCashType === 'DEPOSIT' ? 'Cash Deposit' : 'Profit Withdrawal')
+      }, 18000);
+      closeCashFlowModal();
+      showToast('✅ ' + (modalCashType === 'DEPOSIT' ? 'Deposited ' : 'Withdrew ') + fmt(amount_inr) + ' • Cash: ' + fmt(data.cash), 'ok');
+      await refreshAll(false);
+    } catch (e) {
+      setAuthMsg('mcfMsg', '❌ ' + e.message, true);
+    } finally {
+      btn.disabled = false;
+      selectModalCashType(modalCashType);
+    }
+  }
+
+  // ===== v6.3 AI CONTROL MODE (AI_AUTO vs AI_COPILOT) & BASELINE COMPARISON =====
+  function getAiControlMode() {
+    const m = stateData && stateData.profile && stateData.profile.ai_control_mode;
+    return m === 'AI_COPILOT' ? 'AI_COPILOT' : 'AI_AUTO';
+  }
+
+  function updateAiControlModeUI() {
+    const mode = getAiControlMode();
+    const btn = document.getElementById('aiModePillBtn');
+    if (btn) {
+      btn.textContent = mode === 'AI_COPILOT'
+        ? (typeof t === 'function' ? t('ai_copilot_badge') : '🧭 AI Co-Pilot')
+        : (typeof t === 'function' ? t('ai_auto_badge') : '🤖 AI Sandbox');
+      btn.classList.toggle('ai-mode-auto', mode === 'AI_AUTO');
+      btn.classList.toggle('ai-mode-copilot', mode === 'AI_COPILOT');
+    }
+  }
+
+  async function toggleAiControlMode() {
+    const nextMode = getAiControlMode() === 'AI_AUTO' ? 'AI_COPILOT' : 'AI_AUTO';
+    const label = nextMode === 'AI_AUTO' ? 'Full AI Sandbox (Auto-Manage Virtual Copy)' : 'AI Co-Pilot (Advice Only, Manual Control)';
+    if (!confirm('Switch AI mode to: ' + label + '?')) return;
+    try {
+      await callAutopilotApi({ mode: 'set_ai_mode', ai_control_mode: nextMode }, 15000);
+      if (!stateData.profile || typeof stateData.profile !== 'object') stateData.profile = {};
+      stateData.profile.ai_control_mode = nextMode;
+      updateAiControlModeUI();
+      renderBaselineComparison(computePortfolioStats());
+      showToast('✅ Switched to ' + label, 'ok');
+    } catch (e) {
+      showToast('❌ ' + e.message, 'err');
+    }
+  }
+
+  function renderBaselineComparison(st) {
+    const body = document.getElementById('baselineComparisonBody');
+    if (!body) return;
+    const prof = (stateData && stateData.profile) || {};
+    const baseHold = prof.baseline_holdings;
+    const baseCash = Number(prof.baseline_cash ?? 0);
+    const hasBase = baseHold && typeof baseHold === 'object' && (Object.keys(baseHold).length > 0 || baseCash > 0);
+    const aiModeTxt = getAiControlMode() === 'AI_COPILOT' ? '🧭 AI Co-Pilot (Advisor)' : '🤖 Full AI Sandbox';
+
+    if (!hasBase) {
+      body.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#f8fafc;border:1px dashed #94a3b8;">' +
+          '<div style="font-size:12.5px;color:var(--muted);">Import your existing broker holdings (Groww, Zerodha, Angel One, Binance) to see instant <b>AI Portfolio X-Ray</b> mistakes &amp; track <b>Old Portfolio vs AI Portfolio</b>.</div>' +
+          '<button type="button" class="pill active" onclick="openOnboardingWizard(false)">🩺 Run Portfolio X-Ray</button>' +
+        '</div>';
+      return;
+    }
+
+    let oldVal = baseCash;
+    for (const [id, h] of Object.entries(baseHold)) {
+      if (!h || !h.qty) continue;
+      const liveP = st.snap && st.snap[id] && st.snap[id].price;
+      oldVal += liveP ? (Number(h.qty) * Number(liveP)) : Number(h.investedINR || 0);
+    }
+    const aiVal = st.total;
+    const alpha = aiVal - oldVal;
+    const alphaPct = oldVal > 0 ? (alpha / oldVal) * 100 : 0;
+    const brokerName = prof.primary_broker || 'Broker';
+    const xrayIssues = Array.isArray(prof.last_xray_issues) ? prof.last_xray_issues : [];
+
+    body.innerHTML =
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
+        '<span class="tag tag-cat">🏦 ' + escapeHtml(brokerName) + ' Mirror</span>' +
+        '<span class="tag tag-neut">' + aiModeTxt + '</span>' +
+      '</div>' +
+      '<div class="baseline-grid">' +
+        '<div class="baseline-card">' +
+          '<small>📌 Untouched Old Portfolio Today</small>' +
+          '<strong>' + fmt(oldVal) + '</strong>' +
+        '</div>' +
+        '<div class="baseline-card ai-win">' +
+          '<small>🤖 Current SafeYield AI Portfolio</small>' +
+          '<strong style="color:#0d9488;">' + fmt(aiVal) + '</strong>' +
+        '</div>' +
+        '<div class="baseline-card">' +
+          '<small>⚡ AI Difference (Alpha)</small>' +
+          '<strong style="color:' + (alpha >= 0 ? '#15803d' : '#b91c1c') + ';">' + (alpha >= 0 ? '+' : '') + fmt(alpha) + ' (' + (alphaPct >= 0 ? '+' : '') + alphaPct.toFixed(2) + '%)</strong>' +
+        '</div>' +
+      '</div>' +
+      (xrayIssues.length ? '<div style="margin-top:8px;font-size:12px;color:var(--muted);">🩺 <b>X-Ray Notes:</b> ' + escapeHtml(xrayIssues.slice(0, 2).join(' • ')) + '</div>' : '');
+  }
+
+  // ===== v6.3 4-STEP ONBOARDING WIZARD & INSTANT AI PORTFOLIO X-RAY =====
+  let obStep = 1;
+  let obStartType = 'EXISTING'; // 'EXISTING' | 'FRESH'
+  let obAiMode = 'AI_AUTO'; // 'AI_AUTO' | 'AI_COPILOT'
+  let obAutoPromptedOnce = false;
+  let lastXraySummary = { score: 75, issues: [], fixes: [] };
+
+  function maybePromptOnboarding() {
+    if (obAutoPromptedOnce) return;
+    const prof = (stateData && stateData.profile) || {};
+    if (prof.onboarding_done) return;
+    if (localStorage.getItem('sy_ob_skipped_' + (userProfile ? userProfile.username : '')) === '1') return;
+    // Only auto-prompt brand new users with no trade history yet
+    if (Array.isArray(logsData) && logsData.length === 0 && Object.keys(stateData.holdings || {}).length === 0) {
+      obAutoPromptedOnce = true;
+      openOnboardingWizard(true);
+    }
+  }
+
+  function openOnboardingWizard(isAutoBoot = false) {
+    obStep = 1;
+    obStartType = 'EXISTING';
+    obAiMode = getAiControlMode();
+    selectObStartType('EXISTING');
+    selectObAiMode(obAiMode);
+    const list = document.getElementById('obHoldingsList');
+    if (list) {
+      list.innerHTML = '';
+      // Pre-populate with existing holdings if user already has any, else 2 starter rows
+      const curH = (stateData && stateData.holdings) || {};
+      const entries = Object.entries(curH).filter(([, h]) => h && h.qty > 0);
+      if (entries.length) {
+        entries.forEach(([id, h]) => {
+          const avgP = h.qty > 0 ? Math.round((h.investedINR / h.qty) * 100) / 100 : 0;
+          addObHoldingRow({ asset_id: id, qty: Number(h.qty).toFixed(4), price: avgP });
+        });
+      } else {
+        addObHoldingRow({ asset_id: 'tcs', qty: '', price: '' });
+        addObHoldingRow({ asset_id: 'nifty', qty: '', price: '' });
+      }
+    }
+    setAuthMsg('obMsg', '', false);
+    renderObStepUI();
+    document.getElementById('onboardingModal').classList.add('open');
+  }
+
+  function closeOnboardingWizard() {
+    document.getElementById('onboardingModal').classList.remove('open');
+  }
+
+  function skipOnboardingWizard() {
+    if (userProfile && userProfile.username) {
+      localStorage.setItem('sy_ob_skipped_' + userProfile.username, '1');
+    }
+    closeOnboardingWizard();
+    showToast('You can open Portfolio X-Ray anytime from the 🩺 X-Ray button.', 'info');
+  }
+
+  function selectObStartType(type) {
+    obStartType = type === 'FRESH' ? 'FRESH' : 'EXISTING';
+    const c1 = document.getElementById('obChoiceExisting');
+    const c2 = document.getElementById('obChoiceFresh');
+    if (c1) c1.classList.toggle('selected', obStartType === 'EXISTING');
+    if (c2) c2.classList.toggle('selected', obStartType === 'FRESH');
+  }
+
+  function selectObAiMode(mode) {
+    obAiMode = mode === 'AI_COPILOT' ? 'AI_COPILOT' : 'AI_AUTO';
+    const m1 = document.getElementById('obModeAuto');
+    const m2 = document.getElementById('obModeCopilot');
+    if (m1) m1.classList.toggle('selected', obAiMode === 'AI_AUTO');
+    if (m2) m2.classList.toggle('selected', obAiMode === 'AI_COPILOT');
+  }
+
+  function addObHoldingRow(prefill = {}) {
+    const list = document.getElementById('obHoldingsList');
+    if (!list) return;
+    const opts = Object.entries(ASSETS).map(([id, info]) =>
+      '<option value="' + escapeHtml(id) + '"' + (prefill.asset_id === id ? ' selected' : '') + '>' + escapeHtml(info.name) + ' (' + escapeHtml(info.broker) + ')</option>'
+    ).join('');
+    const row = document.createElement('div');
+    row.className = 'ob-holding-row';
+    row.innerHTML =
+      '<select class="ob-asset-sel" onchange="updateObHoldingsPreview()">' + opts + '</select>' +
+      '<input type="number" class="ob-qty-inp" step="0.0001" min="0" placeholder="Qty (e.g. 5)" value="' + escapeHtml(prefill.qty ?? '') + '" oninput="updateObHoldingsPreview()" />' +
+      '<input type="number" class="ob-price-inp" step="0.01" min="0" placeholder="Avg Price (₹)" value="' + escapeHtml(prefill.price ?? '') + '" oninput="updateObHoldingsPreview()" />' +
+      '<button type="button" class="asset-del-btn" style="padding:5px 8px;" onclick="removeObHoldingRow(this)">✕</button>';
+    list.appendChild(row);
+    updateObHoldingsPreview();
+  }
+
+  function removeObHoldingRow(btn) {
+    const row = btn && btn.closest('.ob-holding-row');
+    if (row) row.remove();
+    updateObHoldingsPreview();
+  }
+
+  function collectObHoldings() {
+    const rows = document.querySelectorAll('#obHoldingsList .ob-holding-row');
+    const map = {};
+    let totalInv = 0;
+    rows.forEach((r) => {
+      const id = r.querySelector('.ob-asset-sel')?.value || '';
+      const qty = Number(r.querySelector('.ob-qty-inp')?.value || 0);
+      const price = Number(r.querySelector('.ob-price-inp')?.value || 0);
+      if (!id || qty <= 0 || price <= 0) return;
+      const inv = qty * price;
+      if (!map[id]) map[id] = { qty: 0, investedINR: 0 };
+      map[id].qty += qty;
+      map[id].investedINR = Math.round((map[id].investedINR + inv) * 100) / 100;
+      totalInv += inv;
+    });
+    return { holdings: map, totalInv: Math.round(totalInv * 100) / 100 };
+  }
+
+  function updateObHoldingsPreview() {
+    const { holdings, totalInv } = collectObHoldings();
+    const extra = Math.max(0, Number(document.getElementById('obExtraCash')?.value || 0));
+    const el = document.getElementById('obHoldingsSummary');
+    if (el) {
+      const cnt = Object.keys(holdings).length;
+      el.textContent = 'Detected: ' + cnt + ' holding(s) worth ' + fmt(totalInv) + ' + Extra Virtual Cash ' + fmt(extra) + ' = Total ' + fmt(totalInv + extra);
+    }
+  }
+
+  function buildObXrayReport() {
+    const issues = [];
+    const fixes = [];
+    let score = 78;
+
+    if (obStartType === 'FRESH') {
+      const freshCash = Math.max(1000, Number(document.getElementById('obFreshCash')?.value || 10000));
+      score = 86;
+      issues.push('No active holdings yet — 100% of ' + fmt(freshCash) + ' is currently sitting idle in cash.');
+      fixes.push('Deploy gradually using Smart SIP + Buy on Dip (max 15–18% per session) instead of investing all at once.');
+      fixes.push('Build a balanced core: 55% Nifty 50 / Blue-chip Stocks, 20% Gold/Silver Hedge, ≤10% Crypto, 15% Cash Buffer.');
+    } else {
+      const { holdings, totalInv } = collectObHoldings();
+      const extraCash = Math.max(0, Number(document.getElementById('obExtraCash')?.value || 0));
+      const totalPort = Math.max(1, totalInv + extraCash);
+      const keys = Object.keys(holdings);
+      let eqVal = 0, goldVal = 0, cryVal = 0;
+
+      if (keys.length < 3) {
+        score -= 14;
+        issues.push('Low Diversification: Only ' + keys.length + ' asset(s) detected — a drop in one stock hurts the entire portfolio.');
+        fixes.push('Spread risk across at least 3–5 uncorrelated assets (Index ETF + Large-Cap Stocks + Gold ETF).');
+      }
+      for (const [id, h] of Object.entries(holdings)) {
+        const info = ASSETS[id] || { name: id, taxCat: 'EQUITY', isCrypto: false };
+        const pct = (h.investedINR / totalPort) * 100;
+        if (info.isCrypto || info.taxCat === 'CRYPTO') cryVal += h.investedINR;
+        else if (info.taxCat === 'GOLD') goldVal += h.investedINR;
+        else eqVal += h.investedINR;
+
+        if (pct > 30) {
+          score -= 16;
+          issues.push('Over-Concentration: ' + info.name + ' alone holds ' + pct.toFixed(1) + '% of your portfolio (safe limit ≤ 25%).');
+          fixes.push('Trim or stop adding to ' + info.name + ' until it falls under 25%; route new cash to undervalued Nifty/Gold.');
+        }
+      }
+      const goldPct = (goldVal / totalPort) * 100;
+      const cryPct = (cryVal / totalPort) * 100;
+      const cashPct = (extraCash / totalPort) * 100;
+
+      if (goldPct < 5) {
+        score -= 8;
+        issues.push('Missing Safe Hedge: 0% Gold/Silver ETF — portfolio has no cushion during stock market crashes.');
+        fixes.push('Allocate 10–20% into Gold ETF (GOLDBEES) to stabilize drawdowns.');
+      }
+      if (cryPct > 15) {
+        score -= 18;
+        issues.push('High Crypto Risk: Crypto is ' + cryPct.toFixed(1) + '% (above safe 8–15% cap, plus 30% VDA tax in India).');
+        fixes.push('Apply strict -7% stop-loss & +10% profit-lock on crypto to protect capital.');
+      }
+      if (cashPct < 5) {
+        score -= 6;
+        issues.push('Zero Dip-Buying Cash: Less than 5% cash buffer available to buy quality stocks during dips.');
+        fixes.push('Keep 5–15% cash reserve or book +10% profits to fund future Buy on Dip entries.');
+      }
+      if (!issues.length) {
+        score = 92;
+        issues.push('No major structural mistakes detected! Your base allocation looks disciplined.');
+        fixes.push('Maintain Profit-Lock (+10%) and use RSI/MACD dip alerts for compounding.');
+      }
+    }
+
+    score = Math.max(25, Math.min(96, Math.round(score)));
+    lastXraySummary = { score, issues, fixes };
+
+    const scoreEl = document.getElementById('obXrayScore');
+    if (scoreEl) scoreEl.textContent = 'Health Score: ' + score + '/100';
+    document.getElementById('obXrayIssues').innerHTML =
+      '<b>⚠️ Issues / Mistakes Detected:</b><ul style="padding-left:18px;margin-top:5px;">' +
+      issues.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul>';
+    document.getElementById('obXrayFixes').innerHTML =
+      '<b>✅ Recommended AI Fixes &amp; Action Plan:</b><ul style="padding-left:18px;margin-top:5px;">' +
+      fixes.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul>';
+  }
+
+  function renderObStepUI() {
+    for (let s = 1; s <= 4; s++) {
+      const pane = document.getElementById('obStep' + s);
+      if (pane) pane.style.display = (s === obStep) ? 'block' : 'none';
+      const dot = document.getElementById('obDot' + s);
+      if (dot) {
+        dot.classList.toggle('done', s < obStep);
+        dot.classList.toggle('active', s === obStep);
+      }
+    }
+    if (obStep === 2) {
+      document.getElementById('obExistingWrap').style.display = obStartType === 'EXISTING' ? 'block' : 'none';
+      document.getElementById('obFreshWrap').style.display = obStartType === 'FRESH' ? 'block' : 'none';
+      if (obStartType === 'EXISTING') updateObHoldingsPreview();
+    }
+    if (obStep === 3) {
+      buildObXrayReport();
+    }
+    document.getElementById('obBackBtn').style.display = obStep > 1 ? 'inline-flex' : 'none';
+    document.getElementById('obNextBtn').style.display = obStep < 4 ? 'inline-flex' : 'none';
+    document.getElementById('obFinishBtn').style.display = obStep === 4 ? 'inline-flex' : 'none';
+  }
+
+  function nextObStep() {
+    setAuthMsg('obMsg', '', false);
+    if (obStep === 2 && obStartType === 'EXISTING') {
+      const { holdings } = collectObHoldings();
+      const extraCash = Number(document.getElementById('obExtraCash')?.value || 0);
+      if (Object.keys(holdings).length === 0 && extraCash < 1000) {
+        setAuthMsg('obMsg', '⚠️ Add at least 1 holding (Qty & Buy Price) or ₹1,000+ extra cash.', true);
+        return;
+      }
+    }
+    if (obStep < 4) {
+      obStep++;
+      renderObStepUI();
+    }
+  }
+
+  function prevObStep() {
+    setAuthMsg('obMsg', '', false);
+    if (obStep > 1) {
+      obStep--;
+      renderObStepUI();
+    }
+  }
+
+  async function finishOnboardingWizard() {
+    const btn = document.getElementById('obFinishBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Saving Setup...';
+    setAuthMsg('obMsg', '', false);
+    try {
+      let payload;
+      if (obStartType === 'FRESH') {
+        const cash = Math.max(1000, Number(document.getElementById('obFreshCash')?.value || 10000));
+        payload = {
+          mode: 'save_onboarding',
+          start_type: 'FRESH',
+          broker: 'Virtual Practice',
+          cash,
+          holdings: {},
+          ai_control_mode: obAiMode,
+          xray_score: lastXraySummary.score,
+          xray_issues: lastXraySummary.issues
+        };
+      } else {
+        const { holdings } = collectObHoldings();
+        const extraCash = Math.max(0, Number(document.getElementById('obExtraCash')?.value || 0));
+        const broker = document.getElementById('obBroker')?.value || 'Groww';
+        payload = {
+          mode: 'save_onboarding',
+          start_type: 'EXISTING',
+          broker,
+          cash: extraCash,
+          holdings,
+          ai_control_mode: obAiMode,
+          xray_score: lastXraySummary.score,
+          xray_issues: lastXraySummary.issues
+        };
+      }
+      await callAutopilotApi(payload, 22000);
+      closeOnboardingWizard();
+      showToast('🎉 Portfolio X-Ray & AI mode saved! Ready to explore.', 'ok');
+      await refreshAll(true);
+    } catch (e) {
+      setAuthMsg('obMsg', '❌ ' + e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = (typeof t === 'function') ? t('ob_finish') : '✅ Launch My SafeYield Workspace';
+    }
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     applyDarkMode();
+    if (typeof applyTranslations === 'function') applyTranslations();
+    selectWalletCashType('DEPOSIT');
     syncAssetsFromState();
     renderChatMessages();
     calculateGoalSip();
