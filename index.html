@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeYield AI v6.3 Pro — AI Portfolio X-Ray, Sandbox & Multi-Language</title>
+  <title>SafeYield AI v6.4 Pro — Dual Wallets (Paper & Real), AI X-Ray & Multi-Language</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23061320'/%3E%3Cstop offset='55%25' stop-color='%230b2938'/%3E%3Cstop offset='100%25' stop-color='%23064e3b'/%3E%3C/linearGradient%3E%3ClinearGradient id='sh' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='65%25' stop-color='%2314b8a6'/%3E%3Cstop offset='100%25' stop-color='%23fbbf24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23bg)' stroke='%232dd4bf' stroke-width='2'/%3E%3Cpath d='M32 10L50 18V31.5C50 43.2 42.3 52 32 55C21.7 52 14 43.2 14 31.5V18L32 10Z' fill='rgba(16,185,129,0.14)' stroke='url(%23sh)' stroke-width='2.4'/%3E%3Cpath d='M21 38L28 31L33 35.5L43 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M36.5 24H43V30.5' fill='none' stroke='%23fbbf24' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32 14L33.2 17.3L36.5 18.5L33.2 19.7L32 23L30.8 19.7L27.5 18.5L30.8 17.3Z' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./style.css?v=6.3" />
+  <link rel="stylesheet" href="./style.css?v=6.4" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 </head>
 <body class="auth-active">
@@ -53,7 +53,7 @@
           <path d="M32 15.5L33.1 18.4L36 19.5L33.1 20.6L32 23.5L30.9 20.6L28 19.5L30.9 18.4Z" fill="#fde68a"/>
         </svg></div>
         <div class="title-wrap">
-          <h1 style="font-size:19px;"><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v6.3 Pro</span></h1>
+          <h1 style="font-size:19px;"><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v6.4 Pro</span></h1>
           <p style="font-size:12.5px;" data-i18n="auth_sub">Create or sign in to your personal AI investment learning portfolio</p>
         </div>
       </div>
@@ -234,9 +234,18 @@
           <path d="M32 15.5L33.1 18.4L36 19.5L33.1 20.6L32 23.5L30.9 20.6L28 19.5L30.9 18.4Z" fill="#fde68a"/>
         </svg></div>
       <div class="title-wrap">
-        <h1><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v6.3 Pro • AI X-Ray</span></h1>
+        <h1><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v6.4 Pro • Dual Wallet</span></h1>
         <p data-i18n="app_subtitle">AI Market Research &amp; Chat • Groww / Binance Sync • Indian Tax &amp; XIRR</p>
       </div>
+    </div>
+    <!-- v6.4 True Dual-Wallet Switcher (100% Isolated Paper vs Real/Broker Wallets) -->
+    <div class="wallet-switcher-bar" role="tablist" aria-label="Wallet Switcher">
+      <button type="button" class="ws-btn paper active" id="walletSwitchPaper" onclick="switchWalletMode('PAPER')">
+        <span data-i18n="wallet_paper">🧪 Paper Wallet (Practice)</span>
+      </button>
+      <button type="button" class="ws-btn real" id="walletSwitchReal" onclick="switchWalletMode('REAL')">
+        <span data-i18n="wallet_real">💎 Real / Broker Wallet</span>
+      </button>
     </div>
     <div class="controls-row">
       <select id="langSelectApp" class="lang-select" onchange="setAppLanguage(this.value)" title="App Language">
@@ -270,9 +279,21 @@
 
   <!-- TAB 1: AUTOPILOT -->
   <div id="tab-autopilot" class="tab-pane active">
-    <div class="hero">
+    <!-- Empty Real Wallet Helper Banner -->
+    <div class="real-empty-banner" id="realEmptyBanner">
+      <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">💎 আপনার Real / Broker ওয়ালেট একদম আলাদা ও প্রস্তুত!</div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.5;">
+        এখানে আপনার আসল Groww, Zerodha, Angel One বা Binance হোল্ডিংস যোগ করুন—আপনার <b>Paper Wallet-এর ₹10,000 প্র্যাকটিস ট্রেড একদম আলাদা ও ১০০% সুরক্ষিত</b> থাকবে।
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="pill active" onclick="openOnboardingWizard(false)">🩺 Groww / Broker হোল্ডিংস যোগ করুন (AI X-Ray)</button>
+        <button type="button" class="pill" onclick="openChatTab(true); switchSyncMode('csv')">📄 CSV ফাইল ইমপোর্ট করুন</button>
+      </div>
+    </div>
+
+    <div class="hero" id="heroCard">
       <div class="hero-top">
-        <span class="hero-label" data-i18n="hero_label">30-Day Smart Compounding Mission • Live Portfolio Value</span>
+        <span class="hero-label" id="heroModeLabel" data-i18n="hero_label">30-Day Smart Compounding Mission • Live Portfolio Value</span>
         <span class="brain-pill" id="brainBadge">🧠 AI Brain Ready</span>
       </div>
       <div class="portfolio-val">
@@ -1102,6 +1123,13 @@
           <p data-i18n="ob_s1_fresh_d">Begin with virtual capital (₹5,000 – ₹1,00,000+) and learn RSI, MACD, Buy on Dip &amp; Profit-Lock risk-free.</p>
         </button>
       </div>
+      <div class="ob-wallet-target" id="obWalletTargetWrap">
+        <label for="obTargetWallet" style="font-weight:700;display:block;">🎯 কোন ওয়ালেটে সেভ হবে? (Target Wallet)</label>
+        <select id="obTargetWallet">
+          <option value="REAL" selected>💎 Real / Broker Wallet (আপনার ₹10,000 Paper প্র্যাকটিস একদম সুরক্ষিত থাকবে)</option>
+          <option value="PAPER">🧪 Paper Wallet (ভার্চুয়াল প্র্যাকটিস ওয়ালেট আপডেট হবে)</option>
+        </select>
+      </div>
       <div class="ob-safety-banner" data-i18n="ob_safety">
         🛡️ 100% Virtual Mirror Sandbox: SafeYield AI never accesses or places orders in your real broker account.
       </div>
@@ -1224,7 +1252,7 @@
 </div>
 
 <script src="./config.js"></script>
-<script src="./i18n.js?v=6.3"></script>
-<script src="./app.js?v=6.3"></script>
+<script src="./i18n.js?v=6.4"></script>
+<script src="./app.js?v=6.4"></script>
 </body>
 </html>

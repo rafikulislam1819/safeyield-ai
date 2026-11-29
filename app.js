@@ -104,12 +104,33 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   let benchmarkNiftySeries = null;
   let parsedCsvTrades = [];
   let isDarkMode = localStorage.getItem('sy_dark_mode') === 'on';
+  let activeWalletMode = localStorage.getItem('sy_wallet_mode') === 'REAL' ? 'REAL' : 'PAPER';
   let chatHistory = [];
 
-  try {
-    const savedChat = JSON.parse(localStorage.getItem('sy_chat_history') || '[]');
-    if (Array.isArray(savedChat) && savedChat.length) chatHistory = savedChat.slice(-20);
-  } catch (_) {}
+  function getChatStorageKey() {
+    return activeWalletMode === 'REAL' ? 'sy_chat_history_REAL' : 'sy_chat_history';
+  }
+  function loadChatHistoryForWallet() {
+    chatHistory = [];
+    try {
+      const savedChat = JSON.parse(localStorage.getItem(getChatStorageKey()) || '[]');
+      if (Array.isArray(savedChat) && savedChat.length) chatHistory = savedChat.slice(-20);
+    } catch (_) {}
+    if (!chatHistory.length) {
+      chatHistory = [{
+        role: 'ai',
+        text: activeWalletMode === 'REAL'
+          ? '💎 Real / Broker Wallet চ্যাট প্রস্তুত! এখানে আপনার আসল Groww / Binance হোল্ডিংস নিয়ে AI X-Ray, রিব্যালেন্স, ট্যাক্স ও ট্রেড সিঙ্ক নিয়ে প্রশ্ন করুন (আপনার Paper প্র্যাকটিস আলাদা থাকবে)।'
+          : '🧪 Paper Wallet চ্যাট প্রস্তুত! লাইভ মার্কেট রেট, RSI, MACD, নিউজ ও আপনার প্র্যাকটিস পোর্টফোলিও নিয়ে যেকোনো প্রশ্ন করুন।',
+        steps: [
+          'Ask: "What should I buy/sell today based on RSI, MACD & AI Score?"',
+          'Sync a real trade: "Bought Nifty ETF ₹500 on Groww" or use the Sync / CSV form below.'
+        ],
+        suggested_sync: null
+      }];
+    }
+  }
+  loadChatHistoryForWallet();
 
   if (!chatHistory.length) {
     chatHistory = [{
@@ -376,7 +397,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const headers = { 'Content-Type': 'application/json', 'apikey': c.key };
     if (jwt) headers['Authorization'] = 'Bearer ' + jwt;
     else if (c.key.startsWith('eyJ')) headers['Authorization'] = 'Bearer ' + c.key;
-    const bodyObj = { sync_id: c.syncId, lang: (typeof currentLang !== 'undefined' ? currentLang : 'en'), ...payload };
+    const bodyObj = { sync_id: c.syncId, wallet_mode: activeWalletMode, lang: (typeof currentLang !== 'undefined' ? currentLang : 'en'), ...payload };
     if (jwt && !bodyObj.user_jwt) bodyObj.user_jwt = jwt;
     const r = await fetchWithTimeout(c.url + '/functions/v1/ai-autopilot', {
       method: 'POST', headers, body: JSON.stringify(bodyObj)
@@ -417,8 +438,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
         saveAuthLocal();
         updateProfileHeaderUI();
       }
-      const defCap = Number((userProfile && userProfile.initial_capital) || 10000);
-      stateData = dash.state || { cash: defCap, practice_day: 1, holdings: {} };
+      const defCap = activeWalletMode === 'REAL' ? 0 : Number((userProfile && userProfile.initial_capital) || 10000);
+      stateData = dash.state || { cash: defCap, practice_day: 1, holdings: {}, profile: {} };
       syncAssetsFromState();
       memoryData = dash.memory || { initial_capital: defCap, win_count: 0, loss_count: 0, total_trades: 0, strategy_weights: { dip_buying: 1, smart_sip: 1, gold_hedge: 1, profit_lock: 1 }, lessons: [] };
       logsData = Array.isArray(dash.logs) ? dash.logs : [];
@@ -511,7 +532,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
 
   // ===== CHATBOX FUNCTIONS =====
   function saveChatHistory() {
-    try { localStorage.setItem('sy_chat_history', JSON.stringify(chatHistory.slice(-20))); } catch (_) {}
+    try { localStorage.setItem(getChatStorageKey(), JSON.stringify(chatHistory.slice(-20))); } catch (_) {}
   }
 
   function clearChatHistory() {
@@ -822,7 +843,11 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     }
 
     const total = cash + invVal;
-    const baseInitCap = Number(memoryData.initial_capital || (userProfile && userProfile.initial_capital) || 10000);
+    const isRealW = activeWalletMode === 'REAL';
+    const rawMemInit = (memoryData && typeof memoryData.initial_capital === 'number') ? Number(memoryData.initial_capital) : null;
+    const baseInitCap = isRealW
+      ? (rawMemInit !== null ? rawMemInit : 0)
+      : Number((rawMemInit && rawMemInit > 0) ? rawMemInit : ((userProfile && userProfile.initial_capital) || 10000));
     const cashFlows = (stateData && stateData.profile && Array.isArray(stateData.profile.cash_flows)) ? stateData.profile.cash_flows : [];
     let netFlows = 0;
     for (const cf of cashFlows) {
@@ -830,11 +855,13 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       if (cf.type === 'DEPOSIT') netFlows += a;
       else if (cf.type === 'WITHDRAW') netFlows -= a;
     }
-    const initCap = Math.max(100, baseInitCap + netFlows);
-    const diff = total - initCap;
-    const diffPct = (diff / initCap) * 100;
+    const initCap = isRealW
+      ? Math.max(0, baseInitCap + netFlows)
+      : Math.max(100, baseInitCap + netFlows);
+    const diff = initCap > 0 ? (total - initCap) : 0;
+    const diffPct = initCap > 0 ? (diff / initCap) * 100 : 0;
     const unrealizedPnl = invVal - invCost;
-    const xirrPct = computeXIRR(baseInitCap, cashFlows, total, logsData);
+    const xirrPct = (initCap > 0 && total > 0) ? computeXIRR(baseInitCap || initCap, cashFlows, total, logsData) : 0;
 
     const equityTax = equityNetPnl > 0 ? equityNetPnl * 0.20 : 0;
     const goldTax = goldNetPnl > 0 ? goldNetPnl * (goldTaxSlab / 100) : 0;
@@ -846,8 +873,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
 
     const totalTaxAndCharges = baseTax + cess + cryptoTds + brokerageStt;
     const netTotalAfterTax = total - totalTaxAndCharges;
-    const netProfitAfterTax = netTotalAfterTax - initCap;
-    const netProfitPct = (netProfitAfterTax / initCap) * 100;
+    const netProfitAfterTax = initCap > 0 ? (netTotalAfterTax - initCap) : 0;
+    const netProfitPct = initCap > 0 ? (netProfitAfterTax / initCap) * 100 : 0;
 
     const stockCap = Math.max(500, Math.round(total * 0.25));
     const cryptoCap = Math.max(200, Math.round(total * 0.08));
@@ -2670,36 +2697,68 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     }
   }
 
-  // ===== v6.0 PAPER TRADING vs REAL PORTFOLIO MODE =====
+  // ===== v6.4 TRUE DUAL-WALLET ISOLATION (PAPER WALLET vs REAL/BROKER WALLET) =====
   function getPortfolioMode() {
-    const m = stateData && stateData.profile && stateData.profile.portfolio_mode;
-    return m === 'REAL' ? 'REAL' : 'PAPER';
+    return activeWalletMode === 'REAL' ? 'REAL' : 'PAPER';
   }
 
   function updatePortfolioModeUI() {
     const mode = getPortfolioMode();
+    const isReal = mode === 'REAL';
     const btn = document.getElementById('portfolioModeBtn');
     if (btn) {
-      btn.textContent = mode === 'REAL' ? (typeof t === 'function' ? t('mode_real') : '💎 Real Mode') : (typeof t === 'function' ? t('mode_paper') : '🧪 Paper Mode');
-      btn.classList.toggle('mode-real', mode === 'REAL');
-      btn.classList.toggle('mode-paper', mode !== 'REAL');
+      btn.textContent = isReal ? (typeof t === 'function' ? t('mode_real') : '💎 Real Mode') : (typeof t === 'function' ? t('mode_paper') : '🧪 Paper Mode');
+      btn.classList.toggle('mode-real', isReal);
+      btn.classList.toggle('mode-paper', !isReal);
+    }
+    const wsP = document.getElementById('walletSwitchPaper');
+    const wsR = document.getElementById('walletSwitchReal');
+    if (wsP) wsP.classList.toggle('active', !isReal);
+    if (wsR) wsR.classList.toggle('active', isReal);
+
+    const heroEl = document.getElementById('heroCard');
+    if (heroEl) heroEl.classList.toggle('hero-real', isReal);
+    const heroLbl = document.getElementById('heroModeLabel');
+    if (heroLbl) {
+      heroLbl.textContent = isReal
+        ? (typeof t === 'function' ? t('hero_label_real') : '💎 Real / Broker Wallet • Isolated Live Tracking')
+        : (typeof t === 'function' ? t('hero_label') : '30-Day Smart Compounding Mission • Live Portfolio Value');
+    }
+    const syncB = document.getElementById('syncBadge');
+    if (syncB && userProfile) {
+      syncB.textContent = (isReal ? '💎 Real: @' : '🧪 Paper: @') + userProfile.username;
+    }
+
+    // Show helpful empty-wallet banner when Real Wallet has no holdings/cash yet
+    const emptyBan = document.getElementById('realEmptyBanner');
+    if (emptyBan) {
+      const hasHold = Object.values((stateData && stateData.holdings) || {}).some(h => h && Number(h.qty || 0) > 0);
+      const hasCash = Number((stateData && stateData.cash) || 0) > 0;
+      emptyBan.style.display = (isReal && !hasHold && !hasCash) ? 'block' : 'none';
     }
   }
 
+  async function switchWalletMode(nextMode) {
+    const target = String(nextMode || 'PAPER').toUpperCase() === 'REAL' ? 'REAL' : 'PAPER';
+    if (target === activeWalletMode) return;
+    activeWalletMode = target;
+    localStorage.setItem('sy_wallet_mode', activeWalletMode);
+    loadChatHistoryForWallet();
+    renderChatMessages();
+    updatePortfolioModeUI();
+    showToast(
+      activeWalletMode === 'REAL'
+        ? '💎 Switched to Real / Broker Wallet (Paper ₹10,000 stays safe & separate!)'
+        : '🧪 Switched to Paper Wallet (Virtual Practice)',
+      'info'
+    );
+    await refreshAll(false);
+    // Persist user's last viewed wallet preference silently
+    callAutopilotApi({ mode: 'set_portfolio_mode', portfolio_mode: activeWalletMode }, 10000).catch(() => {});
+  }
+
   async function togglePortfolioMode() {
-    const nextMode = getPortfolioMode() === 'REAL' ? 'PAPER' : 'REAL';
-    const msg = nextMode === 'REAL'
-      ? 'আপনি কি "💎 Real Mode"-এ যেতে চান? এতে আপনার পোর্টফোলিও আসল Groww/Binance ট্র্যাকিং মোডে দেখাবে (কোনো পুরোনো ডেটা মুছবে না)।'
-      : 'আপনি কি "🧪 Paper Mode" (প্র্যাকটিস মোড)-এ যেতে চান?';
-    if (!confirm(msg)) return;
-    try {
-      await callAutopilotApi({ mode: 'set_portfolio_mode', portfolio_mode: nextMode }, 15000);
-      if (!stateData.profile || typeof stateData.profile !== 'object') stateData.profile = {};
-      stateData.profile.portfolio_mode = nextMode;
-      updatePortfolioModeUI();
-    } catch (e) {
-      alert('মোড পরিবর্তনে সমস্যা: ' + e.message);
-    }
+    await switchWalletMode(getPortfolioMode() === 'REAL' ? 'PAPER' : 'REAL');
   }
 
   // ===== v6.0 XIRR & CAPITAL DEPOSIT / WITHDRAW =====
@@ -3484,7 +3543,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   let lastXraySummary = { score: 75, issues: [], fixes: [] };
 
   function maybePromptOnboarding() {
-    if (obAutoPromptedOnce) return;
+    if (obAutoPromptedOnce || activeWalletMode === 'REAL') return;
     const prof = (stateData && stateData.profile) || {};
     if (prof.onboarding_done) return;
     if (localStorage.getItem('sy_ob_skipped_' + (userProfile ? userProfile.username : '')) === '1') return;
@@ -3504,8 +3563,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const list = document.getElementById('obHoldingsList');
     if (list) {
       list.innerHTML = '';
-      // Pre-populate with existing holdings if user already has any, else 2 starter rows
-      const curH = (stateData && stateData.holdings) || {};
+      // Only pre-populate from current holdings if user is already in Real Wallet; otherwise give clean starter rows so Paper holdings aren't accidentally copied into Real!
+      const curH = (activeWalletMode === 'REAL' && stateData && stateData.holdings) ? stateData.holdings : {};
       const entries = Object.entries(curH).filter(([, h]) => h && h.qty > 0);
       if (entries.length) {
         entries.forEach(([id, h]) => {
@@ -3540,6 +3599,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const c2 = document.getElementById('obChoiceFresh');
     if (c1) c1.classList.toggle('selected', obStartType === 'EXISTING');
     if (c2) c2.classList.toggle('selected', obStartType === 'FRESH');
+    const tw = document.getElementById('obTargetWallet');
+    if (tw) tw.value = obStartType === 'EXISTING' ? 'REAL' : 'PAPER';
   }
 
   function selectObAiMode(mode) {
@@ -3757,9 +3818,20 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
           xray_issues: lastXraySummary.issues
         };
       }
+      const targetWallet = (document.getElementById('obTargetWallet')?.value === 'PAPER') ? 'PAPER' : 'REAL';
+      payload.wallet_mode = targetWallet;
       await callAutopilotApi(payload, 22000);
+      activeWalletMode = targetWallet;
+      localStorage.setItem('sy_wallet_mode', activeWalletMode);
+      loadChatHistoryForWallet();
+      renderChatMessages();
       closeOnboardingWizard();
-      showToast('🎉 Portfolio X-Ray & AI mode saved! Ready to explore.', 'ok');
+      showToast(
+        targetWallet === 'REAL'
+          ? '🎉 Saved to 💎 Real / Broker Wallet! Your Paper practice remains 100% untouched.'
+          : '🎉 Saved to 🧪 Paper Wallet! Ready to explore.',
+        'ok'
+      );
       await refreshAll(true);
     } catch (e) {
       setAuthMsg('obMsg', '❌ ' + e.message, true);
