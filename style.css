@@ -1440,3 +1440,162 @@
       color: #f1f5f9;
       border-color: #334155;
     }
+
+
+    /* ===== v7.0 PRO AUTOPILOT: MARKET MOOD, RISK PROFILE, 3-ANALYST COMMITTEE & PREVIEW MODAL ===== */
+    .risk-profile-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .rp-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rp-btn {
+      padding: 5px 11px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .rp-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .rp-btn.active {
+      background: #ffffff;
+      color: #064e3b;
+      border-color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+    .rp-rules-hint {
+      width: 100%;
+      font-size: 11px;
+      color: #cbd5e1;
+      opacity: 0.9;
+    }
+
+    /* Daily Market Mood Traffic Light Card */
+    .mood-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 6px 20px rgba(8, 24, 42, 0.06);
+    }
+    .mood-card.bull { border-left: 5px solid #10b981; background: linear-gradient(90deg, rgba(16,185,129,0.09), var(--card) 55%); }
+    .mood-card.sideways { border-left: 5px solid #f59e0b; background: linear-gradient(90deg, rgba(245,158,11,0.09), var(--card) 55%); }
+    .mood-card.shield { border-left: 5px solid #ef4444; background: linear-gradient(90deg, rgba(239,68,68,0.10), var(--card) 55%); }
+
+    .mood-lights {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      padding: 6px 9px;
+      border-radius: 99px;
+      background: #0f172a;
+    }
+    .ml-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      opacity: 0.22;
+      transition: all 0.25s ease;
+    }
+    .ml-dot.g { background: #10b981; }
+    .ml-dot.y { background: #f59e0b; }
+    .ml-dot.r { background: #ef4444; }
+    .ml-dot.on { opacity: 1; transform: scale(1.18); box-shadow: 0 0 10px currentColor; }
+    .ml-dot.g.on { color: #10b981; }
+    .ml-dot.y.on { color: #f59e0b; }
+    .ml-dot.r.on { color: #ef4444; }
+
+    /* 3-Analyst Committee Grid */
+    .committee-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .analyst-card {
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    body.dark-mode .analyst-card { background: #1e293b; border-color: #334155; }
+    .analyst-card strong { display: block; font-size: 12.5px; margin-bottom: 3px; color: var(--primary); }
+
+    /* Preview & Approve Proposal Row */
+    .prop-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      margin-bottom: 8px;
+    }
+    body.dark-mode .prop-row { background: #0f172a; border-color: #334155; }
+    .prop-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #0d9488;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .prop-body { flex: 1; font-size: 12.5px; }
+    .prop-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Why AI Said NO Box */
+    .why-no-box {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      font-size: 12px;
+      color: #991b1b;
+    }
+    body.dark-mode .why-no-box {
+      background: rgba(239, 68, 68, 0.13);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+    }
+    .why-no-item {
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(185, 28, 28, 0.18);
+    }
+    .why-no-item:last-child { border-bottom: none; }
+
+    .tag-trail { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .tag-knife { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    body.dark-mode .tag-trail { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(251, 191, 36, 0.4); }

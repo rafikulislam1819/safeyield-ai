@@ -107,6 +107,8 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   let parsedCsvTrades = [];
   let isDarkMode = localStorage.getItem('sy_dark_mode') === 'on';
   let activeWalletMode = localStorage.getItem('sy_wallet_mode') === 'REAL' ? 'REAL' : 'PAPER';
+  let liveRegimeOverride = null;
+  let pendingCommitteePlan = null;
   let chatHistory = [];
 
   function getChatStorageKey() {
@@ -657,6 +659,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       const data = await callAutopilotApi({ mode: 'rates_only' }, 15000);
       if (!data.market) throw new Error('লাইভ রেট পাওয়া যায়নি');
       liveMarketOverride = data.market;
+      if (data.market_regime) liveRegimeOverride = data.market_regime;
       const t = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       document.getElementById('lastUpdated').textContent = '📡 লাইভ রেট আপডেট: ' + t;
       if (!silent && msg) msg.innerHTML = '📡 <b>সর্বশেষ লাইভ মার্কেট রেট আপডেট হয়েছে (' + t + ')</b> — কোনো ট্রেড বা দিন পরিবর্তন হয়নি।';
@@ -1119,9 +1122,12 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
 
     updatePortfolioModeUI();
     updateAiControlModeUI();
+    updateRiskProfileUI();
     updateBinanceRoUI();
+    renderMarketMoodCard(st);
     renderBaselineComparison(st);
     renderLatestDecision(st.latest);
+    renderWhyAiSaidNo();
     renderAllocationAndRisk(st);
     renderBrainTab(st.snap);
     renderNewsAndPredictions(st.latest, st.snap);
@@ -1240,6 +1246,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       if (a.confidence) extras.push('🎯 কনফিডেন্স: ' + a.confidence + '%');
       if (a.target_pct) extras.push('📈 টার্গেট: +' + a.target_pct + '%');
       if (a.stop_loss_pct) extras.push('🛡️ স্টপ-লস: -' + Math.abs(a.stop_loss_pct) + '%');
+      if (a.votes) extras.push('🏛️ ' + escapeHtml(a.votes));
       const extraRow = extras.length ? '<div style="font-size:11.5px;color:var(--primary);margin-top:3px;font-weight:600;">' + extras.join(' • ') + '</div>' : '';
       return '<div class="action-row">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;">' +
@@ -1291,12 +1298,15 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
         const macdHist = (typeof m.macdHist === 'number') ? m.macdHist : 0;
         const aiScore = (typeof m.aiScore === 'number') ? m.aiScore : Math.max(20, Math.min(92, Math.round(50 + (50 - rsi) * 0.6 + dip * 2.2)));
         let sig = '<span class="tag tag-neut">নিরপেক্ষ (Hold)</span>';
-        if (aiScore >= 74 || (dip >= 4 && rsi < 42)) sig = '<span class="tag tag-strong-buy">🔥 Strong Buy</span>';
+        if (m.fallingKnife) sig = '<span class="tag tag-knife">⚠️ Falling Knife</span>';
+        else if (aiScore >= 74 || (dip >= 4 && rsi < 42)) sig = '<span class="tag tag-strong-buy">🔥 Strong Buy</span>';
         else if (dip >= 2.5 || rsi < 48 || aiScore >= 62) sig = '<span class="tag tag-buy">কেনার সুযোগ (Buy)</span>';
         else if (rsi > 68 || aiScore <= 32) sig = '<span class="tag tag-sell">অতিরিক্ত দাম (Profit Lock)</span>';
         const scoreCls = aiScore >= 65 ? 'tag-score-hi' : (aiScore >= 42 ? 'tag-score-md' : 'tag-score-lo');
         const macdTxt = macdHist > 0 ? '<span style="color:#15803d;font-weight:700;">▲ Bull</span>' : (macdHist < 0 ? '<span style="color:#b91c1c;font-weight:700;">▼ Bear</span>' : '<span style="color:var(--muted);">● Flat</span>');
-        const bbNote = (typeof m.bbPos === 'number') ? ('<br><small style="color:var(--muted);">BB ' + Math.round(m.bbPos * 100) + '% • ' + escapeHtml(m.trend || '—') + '</small>') : ('<br><small style="color:var(--muted);">' + escapeHtml(m.trend || '—') + '</small>');
+        const volTxt = (typeof m.volRatio === 'number') ? (' • Vol ' + m.volRatio.toFixed(1) + 'x') : '';
+        const p52Txt = (typeof m.pos52w === 'number') ? (' • 52W ' + Math.round(m.pos52w * 100) + '%') : '';
+        const bbNote = '<br><small style="color:var(--muted);">' + escapeHtml(m.trend || '—') + volTxt + p52Txt + '</small>';
         const chg = Number(m.changePct || 0);
         const customCtrl = ASSETS[id].isCustom
           ? '<span class="tag tag-custom">কাস্টম</span><button type="button" class="asset-del-btn" title="মুছে ফেলুন" onclick="handleRemoveCustomAsset(\'' + escapeHtml(id) + '\')">✕</button>'
@@ -1431,7 +1441,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
             '<span><b>' + info.name + '</b> <span class="tag tag-cat" style="font-size:10px;">' + info.broker + '</span></span>' +
             '<b style="color:' + (pnl >= 0 ? '#15803d' : '#b91c1c') + ';">' + fmt(curVal) + ' (' + (pnl >= 0 ? '+' : '') + pnlPct.toFixed(2) + '%)</b>' +
           '</div>' +
-          '<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">বিনিয়োগ: ' + fmt(h.investedINR) + ' / কম্পাউন্ড সীমা ' + fmt(cap) + ' • পরিমাণ: ' + Number(h.qty).toFixed(4) + ' ইউনিট</div>' +
+          '<div style="font-size:12.5px;color:var(--muted);margin-top:4px;">বিনিয়োগ: ' + fmt(h.investedINR) + ' / সীমা ' + fmt(cap) + ' • পরিমাণ: ' + Number(h.qty).toFixed(4) + ' ইউনিট' + (h.partialBooked ? ' <span class="tag tag-trail" style="font-size:10px;">📈 50% Booked • Trailing Stop Active</span>' : (h.peakPrice ? ' • Peak: ' + fmt(h.peakPrice) : '')) + '</div>' +
         '</div>';
       }).join('');
     }
@@ -4157,6 +4167,272 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     } finally {
       btn.disabled = false;
       btn.textContent = (typeof t === 'function') ? t('ob_finish') : '✅ Launch My SafeYield Workspace';
+    }
+  }
+
+
+  // ===== v7.0 RISK PROFILES (SAFE / BALANCED / GROWTH) =====
+  const V7_RISK_META = {
+    SAFE:     '🛡️ Safe Shield: Max Stock 20% • Sector 35% • Crypto 0% • Cash Buffer 15% • Stop-Loss -8% • Partial Profit-Lock 50% (+8%) + Trailing -4.5%',
+    BALANCED: '⚖️ Balanced Pro: Max Stock 25% • Sector 40% • Crypto 8% • Cash Buffer 8% • Stop-Loss -10% • Partial Profit-Lock 50% (+10%) + Trailing -5%',
+    GROWTH:   '🚀 Growth Alpha: Max Stock 30% • Sector 45% • Crypto 12% • Cash Buffer 5% • Stop-Loss -12% • Partial Profit-Lock 50% (+14%) + Trailing -6%'
+  };
+
+  function getRiskProfile() {
+    const raw = String((stateData && stateData.profile && stateData.profile.risk_profile) || localStorage.getItem('sy_risk_profile') || 'BALANCED').toUpperCase();
+    return (raw === 'SAFE' || raw === 'GROWTH') ? raw : 'BALANCED';
+  }
+
+  function updateRiskProfileUI() {
+    const rp = getRiskProfile();
+    const map = { SAFE: 'rpBtnSafe', BALANCED: 'rpBtnBalanced', GROWTH: 'rpBtnGrowth' };
+    Object.entries(map).forEach(([k, id]) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active', k === rp);
+    });
+    const hint = document.getElementById('rpRulesHint');
+    if (hint) hint.textContent = V7_RISK_META[rp] || V7_RISK_META.BALANCED;
+  }
+
+  async function setRiskProfile(nextRp) {
+    const rp = (nextRp === 'SAFE' || nextRp === 'GROWTH') ? nextRp : 'BALANCED';
+    if (hasUserPin() && !isAdminUnlocked) { requireAdmin(() => setRiskProfile(rp)); return; }
+    localStorage.setItem('sy_risk_profile', rp);
+    if (!stateData.profile || typeof stateData.profile !== 'object') stateData.profile = {};
+    stateData.profile.risk_profile = rp;
+    updateRiskProfileUI();
+    showToast('✅ Risk Profile updated: ' + rp, 'ok');
+    try {
+      await callAutopilotApi({ mode: 'set_risk_profile', risk_profile: rp }, 15000);
+    } catch (e) {
+      showToast('⚠️ Saved locally (sync retry needed): ' + e.message, 'err');
+    }
+  }
+
+  // ===== v7.0 DAILY MARKET MOOD TRAFFIC LIGHT =====
+  function renderMarketMoodCard(st) {
+    const card = document.getElementById('marketMoodCard');
+    if (!card) return;
+    const reg = liveRegimeOverride || (stateData && stateData.profile && stateData.profile.last_regime) || null;
+    const nifty = (st && st.snap && st.snap.nifty) || {};
+    const gold = (st && st.snap && st.snap.gold) || {};
+
+    let regime = reg ? reg.regime : 'SIDEWAYS';
+    let title = reg ? reg.mood_label : '🟡 Caution / Smart SIP Zone';
+    let sub = reg ? reg.mood_summary : 'Balanced market conditions — Smart SIP & confirmed dips active.';
+    const nChg = Number(reg ? reg.nifty_chg : (nifty.changePct || 0));
+    const nRsi = Number(reg ? reg.nifty_rsi : (nifty.rsi14 || 50));
+    const gChg = Number(reg ? reg.gold_chg : (gold.changePct || 0));
+
+    if (!reg && nifty.price) {
+      if (nChg <= -1.2 || nRsi < 35) {
+        regime = 'SHIELD';
+        title = '🔴 Shield Mode (Protect Capital)';
+        sub = 'Nifty is weak — falling-knife protection favors Cash & Gold ETF.';
+      } else if (nChg >= 0.1 && nRsi >= 44 && nRsi <= 68) {
+        regime = 'BULL';
+        title = '🟢 Bullish (Healthy Entry Window)';
+        sub = 'Healthy trend — Buy on Dip & Smart SIP signals active.';
+      }
+    }
+
+    card.className = 'mood-card ' + (regime === 'BULL' ? 'bull' : (regime === 'SHIELD' ? 'shield' : 'sideways'));
+    document.getElementById('mlGreen')?.classList.toggle('on', regime === 'BULL');
+    document.getElementById('mlYellow')?.classList.toggle('on', regime === 'SIDEWAYS');
+    document.getElementById('mlRed')?.classList.toggle('on', regime === 'SHIELD');
+    const tEl = document.getElementById('moodTitleText');
+    const sEl = document.getElementById('moodSubText');
+    const bEl = document.getElementById('moodStatsBadges');
+    if (tEl) tEl.textContent = title;
+    if (sEl) sEl.textContent = sub;
+    if (bEl) {
+      bEl.innerHTML =
+        '<span class="tag ' + (nChg >= 0 ? 'tag-bull' : 'tag-bear') + '">Nifty ' + (nChg >= 0 ? '+' : '') + nChg.toFixed(2) + '% (RSI ' + nRsi + ')</span>' +
+        '<span class="tag tag-cat">Gold ' + (gChg >= 0 ? '+' : '') + gChg.toFixed(2) + '%</span>' +
+        '<span class="tag ' + (regime === 'SHIELD' ? 'tag-sell' : 'tag-neut') + '">' + (regime === 'SHIELD' ? '🛡️ Shield ON' : '🛡️ Shield Standby') + '</span>';
+    }
+  }
+
+  // ===== v7.0 "WHY AI SAID NO" DISPLAY IN DASHBOARD =====
+  function renderWhyAiSaidNo() {
+    const box = document.getElementById('whyAiSaidNoBox');
+    if (!box) return;
+    const rej = (stateData && stateData.profile && Array.isArray(stateData.profile.last_rejected)) ? stateData.profile.last_rejected : [];
+    const comm = (stateData && stateData.profile && stateData.profile.last_committee) || null;
+    if (!rej.length && !comm) { box.innerHTML = ''; return; }
+    let html = '';
+    if (comm) {
+      html += '<div class="committee-grid" style="margin-top:10px;">' +
+        '<div class="analyst-card"><strong>📊 Technical &amp; Volume</strong>' + escapeHtml(comm.technical || '') + '</div>' +
+        '<div class="analyst-card"><strong>🌍 Macro &amp; Sentiment</strong>' + escapeHtml(comm.macro || '') + '</div>' +
+        '<div class="analyst-card"><strong>🛡️ Chief Risk Officer</strong>' + escapeHtml(comm.risk || '') + '</div>' +
+      '</div>';
+    }
+    if (rej.length) {
+      html += '<div class="why-no-box">' +
+        '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(typeof t === 'function' ? t('why_no_title') : '🚫 Why AI Said NO (Traps Avoided)') + '</div>' +
+        rej.map(r => '<div class="why-no-item"><b>' + escapeHtml(r.asset_name || r.asset_id) + '</b> <span style="opacity:0.85;">(' + escapeHtml(r.analyst || 'Risk VETO') + '):</span> ' + escapeHtml(r.reason || '') + '</div>').join('') +
+      '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  // ===== v7.0 1-TAP PREVIEW & APPROVE AI COMMITTEE WORKFLOW =====
+  async function runAutopilotPreview() {
+    if (hasUserPin() && !isAdminUnlocked) { requireAdmin(() => runAutopilotPreview()); return; }
+    const btn = document.getElementById('runBtn');
+    const msg = document.getElementById('runStatus');
+    const c = getCfg();
+    if (!c.key) { openSetup(); return; }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ 3-Analyst Committee analyzing market, volume & risks...';
+    if (msg) msg.textContent = '';
+
+    try {
+      const plan = await callAutopilotApi({
+        mode: 'preview_autopilot',
+        ai_control_mode: getAiControlMode(),
+        risk_profile: getRiskProfile()
+      }, 45000);
+
+      pendingCommitteePlan = plan;
+      if (plan.market) liveMarketOverride = plan.market;
+      if (plan.market_regime) liveRegimeOverride = plan.market_regime;
+      renderMarketMoodCard(computePortfolioStats());
+      openCommitteePreviewModal(plan);
+    } catch (e) {
+      if (msg) msg.innerHTML = '<span style="color:#fca5a5;">⚠️ Error: ' + escapeHtml(e.message) + '</span>';
+      showToast('❌ ' + e.message, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = (typeof t === 'function') ? t('btn_run_ai_v7') : '🧠 Preview AI Committee Plan (Approve / Skip)';
+    }
+  }
+
+  function openCommitteePreviewModal(plan) {
+    const sub = document.getElementById('commPreviewSubtitle');
+    if (sub) {
+      sub.textContent = 'Day ' + (plan.day_number || 1) + ' • ' + (plan.brain_mode === 'GEMINI_AI' ? 'Gemini AI Committee' : 'Quant AI Committee') + ' • Strategy: ' + (plan.strategy_used || 'Multi-Factor');
+    }
+    const regStrip = document.getElementById('commRegimeStrip');
+    if (regStrip) {
+      const r = plan.market_regime || {};
+      regStrip.innerHTML =
+        '<span class="tag ' + (r.regime === 'BULL' ? 'tag-bull' : (r.regime === 'SHIELD' ? 'tag-bear' : 'tag-hold')) + '">' + escapeHtml(r.mood_label || 'Market Check') + '</span>' +
+        '<span class="tag tag-neut">Profile: ' + escapeHtml(plan.risk_profile || 'BALANCED') + '</span>' +
+        '<span class="tag tag-cat">Cash: ' + fmt(plan.cash_available || 0) + ' (Buffer: ' + fmt(plan.cash_buffer || 0) + ')</span>';
+    }
+    const grid = document.getElementById('commAnalystsGrid');
+    const c = plan.committee || {};
+    if (grid) {
+      grid.innerHTML =
+        '<div class="analyst-card"><strong>📊 Technical &amp; Volume</strong>' + escapeHtml(c.technical || 'RSI, MACD, Bollinger & Volume verified.') + '</div>' +
+        '<div class="analyst-card"><strong>🌍 Macro &amp; Sentiment</strong>' + escapeHtml(c.macro || 'Market regime & news checked.') + '</div>' +
+        '<div class="analyst-card"><strong>🛡️ Chief Risk Officer</strong>' + escapeHtml(c.risk || 'Risk limits & sector caps enforced.') + '</div>';
+    }
+
+    const acts = Array.isArray(plan.proposed_actions) ? plan.proposed_actions : [];
+    const list = document.getElementById('commActionsList');
+    if (list) {
+      list.innerHTML = acts.map((a, idx) => {
+        const cls = a.action === 'BUY' ? 'tag-buy' : (a.action === 'SELL' ? 'tag-sell' : 'tag-hold');
+        return '<label class="prop-row">' +
+          '<input type="checkbox" class="comm-act-chk" data-idx="' + idx + '" checked />' +
+          '<div class="prop-body">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<span><span class="tag ' + cls + '">' + escapeHtml(a.action) + '</span> <b>' + escapeHtml(a.asset_name || a.asset_id) + '</b></span>' +
+              '<b>' + (a.amount_inr ? fmt(a.amount_inr) : 'HOLD') + (a.price ? ' @ ' + fmt(a.price) : '') + '</b>' +
+            '</div>' +
+            '<div style="color:var(--muted);margin-top:4px;line-height:1.45;">' + escapeHtml(a.reason_bn || '') + '</div>' +
+            '<div class="prop-meta">' +
+              (a.votes ? '<span class="tag tag-neut">🏛️ ' + escapeHtml(a.votes) + '</span>' : '') +
+              (a.confidence ? '<span class="tag tag-cat">🎯 ' + a.confidence + '%</span>' : '') +
+              (a.target_pct ? '<span class="tag tag-buy">📈 Target +' + a.target_pct + '%</span>' : '') +
+              (a.stop_loss_pct ? '<span class="tag tag-sell">🛡️ SL -' + Math.abs(a.stop_loss_pct) + '%</span>' : '') +
+            '</div>' +
+          '</div>' +
+        '</label>';
+      }).join('');
+    }
+
+    const rejBox = document.getElementById('commRejectedBox');
+    const rej = Array.isArray(plan.rejected_candidates) ? plan.rejected_candidates : [];
+    if (rejBox) {
+      if (rej.length) {
+        rejBox.innerHTML = '<div class="why-no-box">' +
+          '<div style="font-weight:700;margin-bottom:4px;">' + escapeHtml(typeof t === 'function' ? t('why_no_title') : '🚫 Why AI Said NO (Traps Avoided)') + '</div>' +
+          rej.map(r => '<div class="why-no-item"><b>' + escapeHtml(r.asset_name || r.asset_id) + '</b> (' + escapeHtml(r.analyst || 'Risk VETO') + '): ' + escapeHtml(r.reason || '') + '</div>').join('') +
+        '</div>';
+      } else {
+        rejBox.innerHTML = '';
+      }
+    }
+
+    const appBtn = document.getElementById('commApproveBtn');
+    if (appBtn) {
+      appBtn.textContent = plan.ai_control_mode === 'AI_COPILOT'
+        ? '📝 Log Co-Pilot Advice (No Auto-Trade)'
+        : ((typeof t === 'function') ? t('comm_approve_btn') : '✅ Approve & Execute Selected');
+    }
+    setAuthMsg('commExecMsg', '', false);
+    document.getElementById('committeePreviewModal').classList.add('open');
+  }
+
+  function closeCommitteePreview() {
+    document.getElementById('committeePreviewModal').classList.remove('open');
+  }
+
+  async function executeApprovedCommitteePlan() {
+    if (!pendingCommitteePlan) { closeCommitteePreview(); return; }
+    const chks = document.querySelectorAll('#commActionsList .comm-act-chk');
+    const selected = [];
+    chks.forEach((el) => {
+      if (el.checked) {
+        const idx = Number(el.getAttribute('data-idx'));
+        if (pendingCommitteePlan.proposed_actions[idx]) {
+          selected.push(pendingCommitteePlan.proposed_actions[idx]);
+        }
+      }
+    });
+    if (!selected.length) {
+      setAuthMsg('commExecMsg', '⚠️ Please select at least 1 action or click "Skip for Today".', true);
+      return;
+    }
+
+    const btn = document.getElementById('commApproveBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Executing approved trades...';
+    setAuthMsg('commExecMsg', '', false);
+    try {
+      const data = await callAutopilotApi({
+        mode: 'execute_approved_plan',
+        ai_control_mode: getAiControlMode(),
+        risk_profile: getRiskProfile(),
+        brain_mode: pendingCommitteePlan.brain_mode,
+        strategy_used: pendingCommitteePlan.strategy_used,
+        market_summary_bn: pendingCommitteePlan.market_summary_bn,
+        lesson_learned_bn: pendingCommitteePlan.lesson_learned_bn,
+        committee: pendingCommitteePlan.committee,
+        rejected_candidates: pendingCommitteePlan.rejected_candidates,
+        approved_actions: selected
+      }, 30000);
+
+      closeCommitteePreview();
+      pendingCommitteePlan = null;
+      liveMarketOverride = null;
+      const msg = document.getElementById('runStatus');
+      const lockNote = data.same_day_locked ? ' (Today already logged)' : '';
+      if (msg) {
+        msg.innerHTML = '✅ <b>Day ' + data.day_completed + ' Executed</b> (' + escapeHtml(data.strategy_used || 'Committee') + ')' + lockNote;
+      }
+      showToast('🎉 Approved Committee Plan Executed! Portfolio: ' + fmt(data.portfolio_value), 'ok');
+      await refreshAll(false);
+    } catch (e) {
+      setAuthMsg('commExecMsg', '❌ ' + e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = (typeof t === 'function') ? t('comm_approve_btn') : '✅ Approve & Execute Selected';
     }
   }
 

@@ -1,4 +1,4 @@
-// SafeYield AI v6.3 — Multilingual Dictionary (EN default + BN, HI, MR, TA, TE)
+// SafeYield AI v7.0 — Multilingual Dictionary (EN default + BN, HI, MR, TA, TE)
 const SY_LANGS = {
   en: { name: 'English', short: 'EN', flag: '🌐' },
   bn: { name: 'বাংলা', short: 'বাং', flag: '🇮🇳' },
@@ -10,6 +10,18 @@ const SY_LANGS = {
 
 const SY_I18N = {
   en: {
+    rp_title: 'Risk Profile:',
+    rp_safe: '🛡️ Safe',
+    rp_balanced: '⚖️ Balanced',
+    rp_growth: '🚀 Growth',
+    mood_title: '🚦 Daily Market Mood & Shield',
+    btn_run_ai_v7: '🧠 Preview AI Committee Plan (Approve / Skip)',
+    why_no_title: '🚫 Why AI Said NO (Traps Avoided)',
+    comm_modal_title: '🏛️ 3-Analyst AI Committee Proposal',
+    comm_approve_btn: '✅ Approve & Execute Selected',
+    comm_skip_btn: 'Skip for Today',
+    tip_shield: 'Shield Mode: Automatically activates during market crashes (Nifty below 50-EMA) to pause risky buys & hold Cash/Gold.',
+    tip_trailing: 'Trailing Stop & Partial Lock: Books 50% profit at target (+10%) and trails the remaining 50% with a -5% stop from peak.',
     btn_create_pin: '🔐 Create PIN',
     btn_lock_now: '🔓 Lock (View-Only)',
     wallet_paper: '🧪 Paper Wallet (Practice)',
@@ -110,9 +122,21 @@ const SY_I18N = {
     cf_modal_title: '💵 Manage Portfolio Cash',
     cf_modal_sub: 'Add new SIP capital or withdraw booked profits (updates cash & XIRR)',
     cf_save_btn: '✅ Confirm Transaction',
-    footer_disclaimer: '🛡️ SafeYield AI v6.3 — Disclaimer: Personal portfolio tracking, virtual sandbox & educational AI research tool. Not SEBI-registered investment or tax advice. Verify before placing real orders.'
+    footer_disclaimer: '🛡️ SafeYield AI v7.0 — Disclaimer: Personal portfolio tracking, virtual sandbox & educational AI research tool. Not SEBI-registered investment or tax advice. Verify before placing real orders.'
   },
   bn: {
+    rp_title: 'রিস্ক প্রোফাইল:',
+    rp_safe: '🛡️ নিরাপদ (Safe)',
+    rp_balanced: '⚖️ ব্যালেন্সড',
+    rp_growth: '🚀 গ্রোথ (Growth)',
+    mood_title: '🚦 আজকের মার্কেট মুড ও শিল্ড',
+    btn_run_ai_v7: '🧠 AI কমিটির প্ল্যান দেখুন (Approve / Skip)',
+    why_no_title: '🚫 AI কেন কিছু শেয়ার না কিনে বাদ দিল (Why AI Said NO)',
+    comm_modal_title: '🏛️ ৩-অ্যানালিস্ট AI কমিটির প্রস্তাবনা',
+    comm_approve_btn: '✅ নির্বাচিত ট্রেড অ্যাপ্রুভ ও চালু করুন',
+    comm_skip_btn: 'আজ স্কিপ করুন',
+    tip_shield: 'Shield Mode: বাজার বড় পতনে (Nifty 50-EMA-র নিচে) গেলে AI নিজেই ঝুঁকিপূর্ণ কেনা বন্ধ করে ক্যাশ ও গোল্ডে সুরক্ষা নেয়।',
+    tip_trailing: 'Trailing Stop ও Partial Lock: +১০% লাভে ৫০% বুক করে বাকি ৫০% সর্বোচ্চ দাম থেকে -৫% ট্রেলিং স্টপে চালিয়ে বড় লাভ ধরে।',
     btn_create_pin: '🔐 পিন তৈরি (Create PIN)',
     btn_lock_now: '🔓 লক করুন (View-Only)',
     wallet_paper: '🧪 Paper Wallet (প্র্যাকটিস)',
@@ -206,9 +230,19 @@ const SY_I18N = {
     cf_modal_title: '💵 ক্যাশ ডিপোজিট / উইথড্র',
     cf_modal_sub: 'নতুন SIP টাকা যোগ করুন বা বুক করা লাভ তুলুন (ক্যাশ ও XIRR সাথে সাথে আপডেট হবে)',
     cf_save_btn: '✅ কনফার্ম ও সেভ করুন',
-    footer_disclaimer: '🛡️ SafeYield AI v6.3 — ডিসক্লেমার: এটি একটি ব্যক্তিগত পোর্টফোলিও ট্র্যাকিং, ভার্চুয়াল স্যান্ডবক্স ও এডুকেশনাল AI রিসার্চ টুল—SEBI-রেজিস্টার্ড পরামর্শ নয়।'
+    footer_disclaimer: '🛡️ SafeYield AI v7.0 — ডিসক্লেমার: এটি একটি ব্যক্তিগত পোর্টফোলিও ট্র্যাকিং, ভার্চুয়াল স্যান্ডবক্স ও এডুকেশনাল AI রিসার্চ টুল—SEBI-রেজিস্টার্ড পরামর্শ নয়।'
   },
   hi: {
+    rp_title: 'रिस्क प्रोफ़ाइल:',
+    rp_safe: '🛡️ सुरक्षित (Safe)',
+    rp_balanced: '⚖️ संतुलित',
+    rp_growth: '🚀 ग्रोथ (Growth)',
+    mood_title: '🚦 आज का मार्केट मूड और शील्ड',
+    btn_run_ai_v7: '🧠 AI कमिटी प्लान देखें (Approve / Skip)',
+    why_no_title: '🚫 AI ने कुछ शेयर क्यों नहीं खरीदे (Why AI Said NO)',
+    comm_modal_title: '🏛️ 3-एनालिस्ट AI कमिटी प्रस्ताव',
+    comm_approve_btn: '✅ चुने हुए ट्रेड अप्रूव और चलाएं',
+    comm_skip_btn: 'आज स्किप करें',
     btn_create_pin: '🔐 पिन बनाएं (Create PIN)',
     btn_lock_now: '🔓 लॉक करें (View-Only)',
     wallet_paper: '🧪 पेपर वॉलेट (प्रैक्टिस)',
@@ -283,9 +317,19 @@ const SY_I18N = {
     cf_modal_title: '💵 कैश डिपॉजिट / विथड्रॉ',
     cf_modal_sub: 'नया SIP कैश जोड़ें या मुनाफा निकालें (कैश और XIRR तुरंत अपडेट होंगे)',
     cf_save_btn: '✅ कन्फर्म और सेव करें',
-    footer_disclaimer: '🛡️ SafeYield AI v6.3 — अस्वीकरण: यह व्यक्तिगत पोर्टफोलियो ट्रैकिंग और शैक्षिक AI रिसर्च टूल है, SEBI-रजिस्टर्ड निवेश सलाह नहीं।'
+    footer_disclaimer: '🛡️ SafeYield AI v7.0 — अस्वीकरण: यह व्यक्तिगत पोर्टफोलियो ट्रैकिंग और शैक्षिक AI रिसर्च टूल है, SEBI-रजिस्टर्ड निवेश सलाह नहीं।'
   },
   mr: {
+    rp_title: 'रिस्क प्रोफाइल:',
+    rp_safe: '🛡️ सुरक्षित (Safe)',
+    rp_balanced: '⚖️ संतुलित',
+    rp_growth: '🚀 ग्रोथ (Growth)',
+    mood_title: '🚦 आजचा मार्केट मूड आणि शील्ड',
+    btn_run_ai_v7: '🧠 AI कमिटी प्लॅन पहा (Approve / Skip)',
+    why_no_title: '🚫 AI ने काही शेअर्स का नाकारले',
+    comm_modal_title: '🏛️ 3-अ‍ॅनालिस्ट AI कमिटी प्रस्ताव',
+    comm_approve_btn: '✅ निवडलेले ट्रेड मंजूर करा',
+    comm_skip_btn: 'आज स्किप करा',
     btn_create_pin: '🔐 पिन तयार करा',
     btn_lock_now: '🔓 लॉक करा (View-Only)',
     wallet_paper: '🧪 पेपर वॉलेट (सराव)',
@@ -336,9 +380,19 @@ const SY_I18N = {
     ob_finish: '✅ माझे SafeYield सुरू करा',
     cf_modal_title: '💵 रोख डिपॉझिट / विथड्रॉ',
     cf_save_btn: '✅ कन्फर्म आणि सेव्ह करा',
-    footer_disclaimer: '🛡️ SafeYield AI v6.3 — सूचना: हे वैयक्तिक पोर्टफोलिओ ट्रॅकिंग आणि शैक्षणिक AI रिसर्च टूल आहे, SEBI-नोंदणीकृत गुंतवणूक सल्ला नाही.'
+    footer_disclaimer: '🛡️ SafeYield AI v7.0 — सूचना: हे वैयक्तिक पोर्टफोलिओ ट्रॅकिंग आणि शैक्षणिक AI रिसर्च टूल आहे, SEBI-नोंदणीकृत गुंतवणूक सल्ला नाही.'
   },
   ta: {
+    rp_title: 'ரிஸ்க் சுயவிவரம்:',
+    rp_safe: '🛡️ பாதுகாப்பு (Safe)',
+    rp_balanced: '⚖️ சமநிலை',
+    rp_growth: '🚀 வளர்ச்சி (Growth)',
+    mood_title: '🚦 இன்றைய சந்தை நிலை & கவசம்',
+    btn_run_ai_v7: '🧠 AI குழு திட்டம் பார் (Approve / Skip)',
+    why_no_title: '🚫 AI சில பங்குகளைத் தவிர்த்த காரணம்',
+    comm_modal_title: '🏛️ 3-பகுப்பாய்வாளர் AI குழு பரிந்துரை',
+    comm_approve_btn: '✅ தேர்ந்தெடுத்ததை இயக்கு',
+    comm_skip_btn: 'இன்று தவிர்',
     btn_create_pin: '🔐 பின் உருவாக்கு',
     btn_lock_now: '🔓 பூட்டு (View-Only)',
     wallet_paper: '🧪 பேப்பர் வாலட் (பயிற்சி)',
@@ -389,9 +443,19 @@ const SY_I18N = {
     ob_finish: '✅ SafeYield தொடங்கு',
     cf_modal_title: '💵 பணம் டெபாசிட் / வித்ட்ரா',
     cf_save_btn: '✅ உறுதி செய்து சேமி',
-    footer_disclaimer: '🛡️ SafeYield AI v6.3 — அறிவிப்பு: இது தனிப்பட்ட போர்ட்ஃபோலியோ கண்காணிப்பு மற்றும் கல்வி AI ஆய்வு கருவி; SEBI பதிவு செய்யப்பட்ட முதலீட்டு ஆலோசனை அல்ல.'
+    footer_disclaimer: '🛡️ SafeYield AI v7.0 — அறிவிப்பு: இது தனிப்பட்ட போர்ட்ஃபோலியோ கண்காணிப்பு மற்றும் கல்வி AI ஆய்வு கருவி; SEBI பதிவு செய்யப்பட்ட முதலீட்டு ஆலோசனை அல்ல.'
   },
   te: {
+    rp_title: 'రిస్క్ ప్రొఫైల్:',
+    rp_safe: '🛡️ సురక్షితం (Safe)',
+    rp_balanced: '⚖️ సమతుల్యం',
+    rp_growth: '🚀 గ్రోత్ (Growth)',
+    mood_title: '🚦 నేటి మార్కెట్ మూడ్ & షీల్డ్',
+    btn_run_ai_v7: '🧠 AI కమిటీ ప్లాన్ చూడండి (Approve / Skip)',
+    why_no_title: '🚫 AI కొన్ని షేర్లను ఎందుకు వదిలేసింది',
+    comm_modal_title: '🏛️ 3-అనలిస్ట్ AI కమిటీ ప్రతిపాదన',
+    comm_approve_btn: '✅ ఎంచుకున్న ట్రేడ్‌లు అమలు చేయండి',
+    comm_skip_btn: 'ఈరోజు దాటవేయి',
     btn_create_pin: '🔐 పిన్ సృష్టించు',
     btn_lock_now: '🔓 లాక్ చేయి (View-Only)',
     wallet_paper: '🧪 పేపర్ వాలెట్ (ప్రాక్టీస్)',
@@ -442,7 +506,7 @@ const SY_I18N = {
     ob_finish: '✅ నా SafeYield ప్రారంభించు',
     cf_modal_title: '💵 నగదు డిపాజిట్ / విత్‌డ్రా',
     cf_save_btn: '✅ నిర్ధారించి సేవ్ చేయండి',
-    footer_disclaimer: '🛡️ SafeYield AI v6.3 — గమనిక: ఇది వ్యక్తిగత పోర్ట్‌ఫోలియో ట్రాకింగ్ మరియు విద్యా AI రీసెర్చ్ టూల్ మాత్రమే; SEBI నమోదిత పెట్టుబడి సలహా కాదు.'
+    footer_disclaimer: '🛡️ SafeYield AI v7.0 — గమనిక: ఇది వ్యక్తిగత పోర్ట్‌ఫోలియో ట్రాకింగ్ మరియు విద్యా AI రీసెర్చ్ టూల్ మాత్రమే; SEBI నమోదిత పెట్టుబడి సలహా కాదు.'
   }
 };
 

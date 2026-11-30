@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeYield AI v6.4 Pro — Dual Wallets (Paper & Real), AI X-Ray & Multi-Language</title>
+  <title>SafeYield AI v7.0 Pro — 3-Analyst AI Committee, Shield Mode & Dual Wallets</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23061320'/%3E%3Cstop offset='55%25' stop-color='%230b2938'/%3E%3Cstop offset='100%25' stop-color='%23064e3b'/%3E%3C/linearGradient%3E%3ClinearGradient id='sh' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='65%25' stop-color='%2314b8a6'/%3E%3Cstop offset='100%25' stop-color='%23fbbf24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23bg)' stroke='%232dd4bf' stroke-width='2'/%3E%3Cpath d='M32 10L50 18V31.5C50 43.2 42.3 52 32 55C21.7 52 14 43.2 14 31.5V18L32 10Z' fill='rgba(16,185,129,0.14)' stroke='url(%23sh)' stroke-width='2.4'/%3E%3Cpath d='M21 38L28 31L33 35.5L43 24' fill='none' stroke='%23ffffff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M36.5 24H43V30.5' fill='none' stroke='%23fbbf24' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32 14L33.2 17.3L36.5 18.5L33.2 19.7L32 23L30.8 19.7L27.5 18.5L30.8 17.3Z' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./style.css?v=6.4" />
+  <link rel="stylesheet" href="./style.css?v=7.0" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 </head>
 <body class="auth-active">
@@ -53,7 +53,7 @@
           <path d="M32 15.5L33.1 18.4L36 19.5L33.1 20.6L32 23.5L30.9 20.6L28 19.5L30.9 18.4Z" fill="#fde68a"/>
         </svg></div>
         <div class="title-wrap">
-          <h1 style="font-size:19px;"><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v6.4 Pro</span></h1>
+          <h1 style="font-size:19px;"><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v7.0 Pro</span></h1>
           <p style="font-size:12.5px;">Create or sign in to your personal AI investment learning portfolio</p>
         </div>
       </div>
@@ -227,7 +227,7 @@
           <path d="M32 15.5L33.1 18.4L36 19.5L33.1 20.6L32 23.5L30.9 20.6L28 19.5L30.9 18.4Z" fill="#fde68a"/>
         </svg></div>
       <div class="title-wrap">
-        <h1><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v6.4 Pro • Dual Wallet</span></h1>
+        <h1><span class="brand-wordmark">SafeYield <span class="brand-ai">AI</span></span> <span class="badge-v">v7.0 Pro • AI Committee</span></h1>
         <p data-i18n="app_subtitle">AI Market Research &amp; Chat • Groww / Binance Sync • Indian Tax &amp; XIRR</p>
       </div>
     </div>
@@ -304,17 +304,46 @@
         <div class="mini-box"><small data-i18n="hero_cash">Available Cash</small><strong id="heroCash">₹10,000</strong></div>
         <div class="mini-box"><small data-i18n="hero_trades">Total Trades (W/L)</small><strong id="heroTrades">0 (0/0)</strong></div>
       </div>
+      <!-- v7.0 Risk Profile Switcher (Safe / Balanced / Growth) -->
+      <div class="risk-profile-bar">
+        <span style="font-size:12px;font-weight:700;color:#e2e8f0;" data-i18n="rp_title">Risk Profile:</span>
+        <div class="rp-pills">
+          <button type="button" class="rp-btn" id="rpBtnSafe" data-i18n="rp_safe" onclick="setRiskProfile('SAFE')">🛡️ Safe</button>
+          <button type="button" class="rp-btn active" id="rpBtnBalanced" data-i18n="rp_balanced" onclick="setRiskProfile('BALANCED')">⚖️ Balanced</button>
+          <button type="button" class="rp-btn" id="rpBtnGrowth" data-i18n="rp_growth" onclick="setRiskProfile('GROWTH')">🚀 Growth</button>
+        </div>
+        <div class="rp-rules-hint" id="rpRulesHint">Balanced Pro: Max Stock 25% • Sector 40% • Crypto 8% • Stop-Loss -10% • Partial Profit-Lock 50% + Trailing -5%</div>
+      </div>
       <div class="hero-cash-bar">
         <button type="button" class="btn-cash-dep" data-i18n="btn_deposit" onclick="openCashFlowModal('DEPOSIT')">➕ Deposit Cash</button>
         <button type="button" class="btn-cash-wd" data-i18n="btn_withdraw" onclick="openCashFlowModal('WITHDRAW')">➖ Withdraw Cash</button>
       </div>
-      <button type="button" class="btn-run" id="runBtn" data-i18n="btn_run_ai" onclick="runAutopilot()">🚀 Run AI Research &amp; Portfolio Check</button>
+      <button type="button" class="btn-run" id="runBtn" data-i18n="btn_run_ai_v7" onclick="runAutopilotPreview()">🧠 Preview AI Committee Plan (Approve / Skip)</button>
       <div class="hero-actions">
         <button type="button" class="btn-sub live-btn" data-i18n="btn_ask_ai" onclick="openChatTab()">💬 Ask AI Advisor</button>
         <button type="button" class="btn-sub" id="liveRateBtn" data-i18n="btn_live" onclick="fetchLiveRatesOnly(false)">📡 Live Rates</button>
         <button type="button" class="btn-sub" data-i18n="btn_refresh" onclick="refreshAll(true)">🔄 Refresh</button>
       </div>
       <div class="run-msg" id="runStatus"></div>
+    </div>
+
+    <!-- v7.0 Daily Market Mood Traffic Light & Shield Indicator -->
+    <div class="mood-card sideways" id="marketMoodCard">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:220px;">
+        <div class="mood-lights" aria-label="Market Mood Traffic Light">
+          <span class="ml-dot g" id="mlGreen"></span>
+          <span class="ml-dot y on" id="mlYellow"></span>
+          <span class="ml-dot r" id="mlRed"></span>
+        </div>
+        <div>
+          <div style="font-size:13.5px;font-weight:800;" id="moodTitleText">🟡 Caution / Smart SIP Zone</div>
+          <div style="font-size:12px;color:var(--muted);" id="moodSubText">Live Nifty 50, Gold &amp; news regime check updating...</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="moodStatsBadges">
+        <span class="tag tag-neut">Nifty: —</span>
+        <span class="tag tag-cat">Shield: Ready</span>
+      </div>
     </div>
 
     <!-- Beginner-Friendly Quick Guide Bar -->
@@ -325,6 +354,8 @@
       <button type="button" class="learn-chip" onclick="showLearnTip('tip_dip')">Dip %</button>
       <button type="button" class="learn-chip" onclick="showLearnTip('tip_xirr')">XIRR</button>
       <button type="button" class="learn-chip" onclick="showLearnTip('tip_modes')">Paper vs Real</button>
+      <button type="button" class="learn-chip" onclick="showLearnTip('tip_shield')">🛡️ Shield Mode</button>
+      <button type="button" class="learn-chip" onclick="showLearnTip('tip_trailing')">📈 Trailing Stop</button>
       <div id="learnTipAnswer" class="learn-answer"></div>
     </div>
 
@@ -379,6 +410,7 @@
       <div class="sec-title" data-i18n="sec_latest">⚡ Latest AI Decision &amp; Activity</div>
       <div class="sec-sub" data-i18n="sec_latest_sub">Exact indicators &amp; reasoning behind every AI trade or synced order</div>
       <div id="latestDecisionBox">ডেটা লোড হচ্ছে...</div>
+      <div id="whyAiSaidNoBox"></div>
     </div>
   </div>
 
@@ -1296,6 +1328,37 @@
   </div>
 </div>
 
+<!-- v7.0 3-Analyst AI Committee Preview & Approve Modal -->
+<div class="modal-bg" id="committeePreviewModal">
+  <div class="modal ob-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+      <div>
+        <h3 style="font-size:17px;" data-i18n="comm_modal_title">🏛️ 3-Analyst AI Committee Proposal</h3>
+        <p style="font-size:12px;color:var(--muted);" id="commPreviewSubtitle">Review analyst votes, risks &amp; approve only the trades you want</p>
+      </div>
+      <button type="button" class="pill" style="padding:4px 10px;font-size:12px;" onclick="closeCommitteePreview()">✕</button>
+    </div>
+
+    <div id="commRegimeStrip" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
+
+    <!-- 3-Analyst Verdicts -->
+    <div class="committee-grid" id="commAnalystsGrid"></div>
+
+    <!-- Proposed Actions with Checkboxes -->
+    <div style="font-size:13px;font-weight:700;margin:10px 0 6px;">📋 Proposed Actions (Uncheck any trade you want to skip):</div>
+    <div id="commActionsList"></div>
+
+    <!-- Why AI Said NO (Traps Avoided) -->
+    <div id="commRejectedBox"></div>
+
+    <div id="commExecMsg" class="auth-msg"></div>
+    <div class="ob-footer">
+      <button type="button" class="pill" data-i18n="comm_skip_btn" onclick="closeCommitteePreview()">Skip for Today</button>
+      <button type="button" class="btn-run" id="commApproveBtn" style="width:auto;padding:10px 18px;font-size:13.5px;" data-i18n="comm_approve_btn" onclick="executeApprovedCommitteePlan()">✅ Approve &amp; Execute Selected</button>
+    </div>
+  </div>
+</div>
+
 <!-- Floating Toast Notification -->
 <div id="syToast" class="sy-toast" role="status" aria-live="polite"></div>
 
@@ -1318,7 +1381,7 @@
 </div>
 
 <script src="./config.js"></script>
-<script src="./i18n.js?v=6.4.3"></script>
-<script src="./app.js?v=6.4.3"></script>
+<script src="./i18n.js?v=7.0"></script>
+<script src="./app.js?v=7.0"></script>
 </body>
 </html>
