@@ -304,15 +304,25 @@
         <div class="mini-box"><small data-i18n="hero_cash">Available Cash</small><strong id="heroCash">₹10,000</strong></div>
         <div class="mini-box"><small data-i18n="hero_trades">Total Trades (W/L)</small><strong id="heroTrades">0 (0/0)</strong></div>
       </div>
-      <!-- v7.0 Risk Profile Switcher (Safe / Balanced / Growth) -->
+      <!-- v7.1 Risk Profile Switcher (AI Auto-Adaptive + Manual Safe / Balanced / Growth + Guide) -->
       <div class="risk-profile-bar">
-        <span style="font-size:12px;font-weight:700;color:#e2e8f0;" data-i18n="rp_title">Risk Profile:</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:700;color:#e2e8f0;" data-i18n="rp_title">Risk Profile:</span>
+          <button type="button" class="rp-guide-btn" data-i18n="rp_guide_toggle" onclick="toggleRiskGuideDrawer()">❓ কোন মোডে কী হয়?</button>
+        </div>
         <div class="rp-pills">
+          <button type="button" class="rp-btn auto-ai active" id="rpBtnAuto" data-i18n="rp_auto" onclick="setRiskProfile('AUTO_ADAPTIVE')">🤖 AI অটো (নিজেই ঠিক করবে)</button>
           <button type="button" class="rp-btn" id="rpBtnSafe" data-i18n="rp_safe" onclick="setRiskProfile('SAFE')">🛡️ Safe</button>
-          <button type="button" class="rp-btn active" id="rpBtnBalanced" data-i18n="rp_balanced" onclick="setRiskProfile('BALANCED')">⚖️ Balanced</button>
+          <button type="button" class="rp-btn" id="rpBtnBalanced" data-i18n="rp_balanced" onclick="setRiskProfile('BALANCED')">⚖️ Balanced</button>
           <button type="button" class="rp-btn" id="rpBtnGrowth" data-i18n="rp_growth" onclick="setRiskProfile('GROWTH')">🚀 Growth</button>
         </div>
-        <div class="rp-rules-hint" id="rpRulesHint">Balanced Pro: Max Stock 25% • Sector 40% • Crypto 8% • Stop-Loss -10% • Partial Profit-Lock 50% + Trailing -5%</div>
+        <div class="rp-rules-hint" id="rpRulesHint">🤖 AI Auto-Adaptive: বাজারের মুড (Bull / Sideways / Shield) ও পোর্টফোলিও লাভ-লস দেখে AI নিজেই Safe, Balanced বা Growth বেছে নেবে।</div>
+        <div class="rp-guide-drawer" id="rpGuideDrawer">
+          <div class="rp-guide-row"><b>🤖 AI অটো (Recommended):</b> আপনি কিছুই বদলাবেন না—বাজার পড়লে AI নিজেই <b>Safe</b>-এ যাবে, স্বাভাবিক বাজারে <b>Balanced</b>, আর শক্তিশালী আপট্রেন্ড ও লাভে থাকলে <b>Growth</b>-এ সুইচ করবে।</div>
+          <div class="rp-guide-row"><b>🛡️ নিরাপদ (Safe):</b> সর্বোচ্চ সুরক্ষা। ক্রিপ্টো <b>০%</b> (একদম কিনবে না), প্রতি স্টক সর্বোচ্চ ২০%, হাতে ১৫% নগদ বাফার, -৮% স্টপ-লস ও +৮% লাভে প্রফিট-লক।</div>
+          <div class="rp-guide-row"><b>⚖️ ব্যালেন্সড (Balanced):</b> ঝুঁকি ও লাভের ভারসাম্য। প্রতি স্টক ২৫%, ক্রিপ্টো সর্বোচ্চ ৮%, হাতে ৮% ক্যাশ বাফার, -১০% স্টপ-লস ও +১০% লাভে ৫০% প্রফিট-লক + ট্রেলিং স্টপ।</div>
+          <div class="rp-guide-row"><b>🚀 গ্রোথ (Growth):</b> বেশি রিটার্নের লক্ষ্য। প্রতি স্টক ৩০%, ক্রিপ্টো ১২%, হাতে ৫% ক্যাশ বাফার, -১২% স্টপ-লস ও +১৪% টার্গেট।</div>
+        </div>
       </div>
       <div class="hero-cash-bar">
         <button type="button" class="btn-cash-dep" data-i18n="btn_deposit" onclick="openCashFlowModal('DEPOSIT')">➕ Deposit Cash</button>

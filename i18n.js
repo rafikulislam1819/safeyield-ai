@@ -10,6 +10,8 @@ const SY_LANGS = {
 
 const SY_I18N = {
   en: {
+    rp_auto: '🤖 AI Auto-Pilot',
+    rp_guide_toggle: '❓ How Risk Modes Work',
     rp_title: 'Risk Profile:',
     rp_safe: '🛡️ Safe',
     rp_balanced: '⚖️ Balanced',
@@ -125,6 +127,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v7.0 — Disclaimer: Personal portfolio tracking, virtual sandbox & educational AI research tool. Not SEBI-registered investment or tax advice. Verify before placing real orders.'
   },
   bn: {
+    rp_auto: '🤖 AI অটো (নিজেই ঠিক করবে)',
+    rp_guide_toggle: '❓ কোন মোডে কী হয়?',
     rp_title: 'রিস্ক প্রোফাইল:',
     rp_safe: '🛡️ নিরাপদ (Safe)',
     rp_balanced: '⚖️ ব্যালেন্সড',
@@ -233,6 +237,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v7.0 — ডিসক্লেমার: এটি একটি ব্যক্তিগত পোর্টফোলিও ট্র্যাকিং, ভার্চুয়াল স্যান্ডবক্স ও এডুকেশনাল AI রিসার্চ টুল—SEBI-রেজিস্টার্ড পরামর্শ নয়।'
   },
   hi: {
+    rp_auto: '🤖 AI ऑटो (खुद चुनेगा)',
+    rp_guide_toggle: '❓ यह कैसे काम करता है?',
     rp_title: 'रिस्क प्रोफ़ाइल:',
     rp_safe: '🛡️ सुरक्षित (Safe)',
     rp_balanced: '⚖️ संतुलित',
@@ -320,6 +326,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v7.0 — अस्वीकरण: यह व्यक्तिगत पोर्टफोलियो ट्रैकिंग और शैक्षिक AI रिसर्च टूल है, SEBI-रजिस्टर्ड निवेश सलाह नहीं।'
   },
   mr: {
+    rp_auto: '🤖 AI ऑटो (स्वतः निवडेल)',
+    rp_guide_toggle: '❓ हे कसे काम करते?',
     rp_title: 'रिस्क प्रोफाइल:',
     rp_safe: '🛡️ सुरक्षित (Safe)',
     rp_balanced: '⚖️ संतुलित',
@@ -383,6 +391,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v7.0 — सूचना: हे वैयक्तिक पोर्टफोलिओ ट्रॅकिंग आणि शैक्षणिक AI रिसर्च टूल आहे, SEBI-नोंदणीकृत गुंतवणूक सल्ला नाही.'
   },
   ta: {
+    rp_auto: '🤖 AI ஆட்டோ (தானாகத் தேர்ந்தெடுக்கும்)',
+    rp_guide_toggle: '❓ இது எப்படி வேலை செய்கிறது?',
     rp_title: 'ரிஸ்க் சுயவிவரம்:',
     rp_safe: '🛡️ பாதுகாப்பு (Safe)',
     rp_balanced: '⚖️ சமநிலை',
@@ -446,6 +456,8 @@ const SY_I18N = {
     footer_disclaimer: '🛡️ SafeYield AI v7.0 — அறிவிப்பு: இது தனிப்பட்ட போர்ட்ஃபோலியோ கண்காணிப்பு மற்றும் கல்வி AI ஆய்வு கருவி; SEBI பதிவு செய்யப்பட்ட முதலீட்டு ஆலோசனை அல்ல.'
   },
   te: {
+    rp_auto: '🤖 AI ఆటో (స్వయంగా ఎంచుకుంటుంది)',
+    rp_guide_toggle: '❓ ఇది ఎలా పనిచేస్తుంది?',
     rp_title: 'రిస్క్ ప్రొఫైల్:',
     rp_safe: '🛡️ సురక్షితం (Safe)',
     rp_balanced: '⚖️ సమతుల్యం',

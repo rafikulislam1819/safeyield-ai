@@ -4171,37 +4171,59 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
   }
 
 
-  // ===== v7.0 RISK PROFILES (SAFE / BALANCED / GROWTH) =====
+  // ===== v7.1 RISK PROFILES (AI AUTO-ADAPTIVE + SAFE / BALANCED / GROWTH) =====
   const V7_RISK_META = {
-    SAFE:     '🛡️ Safe Shield: Max Stock 20% • Sector 35% • Crypto 0% • Cash Buffer 15% • Stop-Loss -8% • Partial Profit-Lock 50% (+8%) + Trailing -4.5%',
-    BALANCED: '⚖️ Balanced Pro: Max Stock 25% • Sector 40% • Crypto 8% • Cash Buffer 8% • Stop-Loss -10% • Partial Profit-Lock 50% (+10%) + Trailing -5%',
-    GROWTH:   '🚀 Growth Alpha: Max Stock 30% • Sector 45% • Crypto 12% • Cash Buffer 5% • Stop-Loss -12% • Partial Profit-Lock 50% (+14%) + Trailing -6%'
+    AUTO_ADAPTIVE: '🤖 AI অটো মোড চালু: বাজার পড়লে নিজেই 🛡️ Safe, স্বাভাবিক বাজারে ⚖️ Balanced, আর শক্তিশালী আপট্রেন্ড ও লাভে 🚀 Growth বেছে নেবে।',
+    SAFE:          '🛡️ নিরাপদ (Safe): প্রতি স্টক ২০% • সেক্টর ৩৫% • ক্রিপ্টো ০% • ক্যাশ বাফার ১৫% • স্টপ-লস -৮% • +৮% লাভে ৫০% প্রফিট-লক + ট্রেলিং -৪.৫%',
+    BALANCED:      '⚖️ ব্যালেন্সড (Balanced): প্রতি স্টক ২৫% • সেক্টর ৪০% • ক্রিপ্টো ৮% • ক্যাশ বাফার ৮% • স্টপ-লস -১০% • +১০% লাভে ৫০% প্রফিট-লক + ট্রেলিং -৫%',
+    GROWTH:        '🚀 গ্রোথ (Growth): প্রতি স্টক ৩০% • সেক্টর ৪৫% • ক্রিপ্টো ১২% • ক্যাশ বাফার ৫% • স্টপ-লস -১২% • +১৪% লাভে ৫০% প্রফিট-লক + ট্রেলিং -৬%'
   };
 
+  function toggleRiskGuideDrawer() {
+    const d = document.getElementById('rpGuideDrawer');
+    if (d) d.classList.toggle('open');
+  }
+
+  function getAutoSelectedBaseMode() {
+    const reg = liveRegimeOverride || (stateData && stateData.profile && stateData.profile.last_regime) || null;
+    const regime = reg ? String(reg.regime || 'SIDEWAYS') : 'SIDEWAYS';
+    if (regime === 'SHIELD') return 'SAFE';
+    if (regime === 'BULL') return 'GROWTH';
+    return 'BALANCED';
+  }
+
   function getRiskProfile() {
-    const raw = String((stateData && stateData.profile && stateData.profile.risk_profile) || localStorage.getItem('sy_risk_profile') || 'BALANCED').toUpperCase();
-    return (raw === 'SAFE' || raw === 'GROWTH') ? raw : 'BALANCED';
+    const raw = String((stateData && stateData.profile && stateData.profile.risk_profile) || localStorage.getItem('sy_risk_profile') || 'AUTO_ADAPTIVE').toUpperCase();
+    return (raw === 'SAFE' || raw === 'BALANCED' || raw === 'GROWTH' || raw === 'AUTO_ADAPTIVE') ? raw : 'AUTO_ADAPTIVE';
   }
 
   function updateRiskProfileUI() {
     const rp = getRiskProfile();
-    const map = { SAFE: 'rpBtnSafe', BALANCED: 'rpBtnBalanced', GROWTH: 'rpBtnGrowth' };
+    const map = { AUTO_ADAPTIVE: 'rpBtnAuto', SAFE: 'rpBtnSafe', BALANCED: 'rpBtnBalanced', GROWTH: 'rpBtnGrowth' };
     Object.entries(map).forEach(([k, id]) => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('active', k === rp);
     });
     const hint = document.getElementById('rpRulesHint');
-    if (hint) hint.textContent = V7_RISK_META[rp] || V7_RISK_META.BALANCED;
+    if (hint) {
+      if (rp === 'AUTO_ADAPTIVE') {
+        const eff = getAutoSelectedBaseMode();
+        const badge = eff === 'SAFE' ? '🛡️ Safe' : (eff === 'GROWTH' ? '🚀 Growth' : '⚖️ Balanced');
+        hint.textContent = '🤖 AI অটো সক্রিয় (বর্তমান বাজার অনুযায়ী AI বেছে নিয়েছে: ' + badge + ') • বিস্তারিত জানতে উপরে "❓ কোন মোডে কী হয়?" চাপুন';
+      } else {
+        hint.textContent = V7_RISK_META[rp] || V7_RISK_META.BALANCED;
+      }
+    }
   }
 
   async function setRiskProfile(nextRp) {
-    const rp = (nextRp === 'SAFE' || nextRp === 'GROWTH') ? nextRp : 'BALANCED';
+    const rp = (nextRp === 'SAFE' || nextRp === 'BALANCED' || nextRp === 'GROWTH' || nextRp === 'AUTO_ADAPTIVE') ? nextRp : 'AUTO_ADAPTIVE';
     if (hasUserPin() && !isAdminUnlocked) { requireAdmin(() => setRiskProfile(rp)); return; }
     localStorage.setItem('sy_risk_profile', rp);
     if (!stateData.profile || typeof stateData.profile !== 'object') stateData.profile = {};
     stateData.profile.risk_profile = rp;
     updateRiskProfileUI();
-    showToast('✅ Risk Profile updated: ' + rp, 'ok');
+    showToast(rp === 'AUTO_ADAPTIVE' ? '🤖 AI Auto-Adaptive Risk Mode enabled!' : ('✅ Risk Profile updated: ' + rp), 'ok');
     try {
       await callAutopilotApi({ mode: 'set_risk_profile', risk_profile: rp }, 15000);
     } catch (e) {
@@ -4318,10 +4340,14 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     const regStrip = document.getElementById('commRegimeStrip');
     if (regStrip) {
       const r = plan.market_regime || {};
+      const effBadge = plan.risk_profile === 'AUTO_ADAPTIVE'
+        ? ('🤖 AI Auto → ' + escapeHtml(plan.effective_risk_profile || 'BALANCED'))
+        : ('Manual: ' + escapeHtml(plan.risk_profile || 'BALANCED'));
       regStrip.innerHTML =
         '<span class="tag ' + (r.regime === 'BULL' ? 'tag-bull' : (r.regime === 'SHIELD' ? 'tag-bear' : 'tag-hold')) + '">' + escapeHtml(r.mood_label || 'Market Check') + '</span>' +
-        '<span class="tag tag-neut">Profile: ' + escapeHtml(plan.risk_profile || 'BALANCED') + '</span>' +
-        '<span class="tag tag-cat">Cash: ' + fmt(plan.cash_available || 0) + ' (Buffer: ' + fmt(plan.cash_buffer || 0) + ')</span>';
+        '<span class="tag tag-neut">' + effBadge + '</span>' +
+        '<span class="tag tag-cat">Cash: ' + fmt(plan.cash_available || 0) + ' (Buffer: ' + fmt(plan.cash_buffer || 0) + ')</span>' +
+        (plan.auto_risk_reason ? '<div style="width:100%;font-size:11.5px;color:#0f766e;font-weight:600;margin-top:3px;">💡 ' + escapeHtml(plan.auto_risk_reason) + '</div>' : '');
     }
     const grid = document.getElementById('commAnalystsGrid');
     const c = plan.committee || {};
