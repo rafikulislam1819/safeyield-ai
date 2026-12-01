@@ -1642,3 +1642,509 @@
       border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
     }
     .rp-guide-row:last-child { border-bottom: none; }
+
+
+    /* ===== v7.2 FULL MOBILE-FIRST RESPONSIVE OPTIMIZATION (NO HORIZONTAL OVERFLOW) ===== */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .rep-cash-row {
+      background: #ecfdf5;
+    }
+    body.dark-mode .rep-cash-row {
+      background: rgba(16, 185, 129, 0.14) !important;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom));
+        background-attachment: scroll;
+      }
+      .container {
+        padding: 10px 10px 16px;
+        width: 100%;
+        max-width: 100%;
+      }
+      .card {
+        padding: 13px 12px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+      }
+      .logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+      }
+      .title-wrap h1 {
+        font-size: 17px;
+        gap: 6px;
+      }
+      .title-wrap p {
+        font-size: 11.5px;
+        line-height: 1.35;
+      }
+
+      /* Dual Wallet Switcher */
+      .wallet-switcher-bar {
+        gap: 6px;
+        padding: 4px;
+      }
+      .ws-btn {
+        padding: 8px 6px;
+        font-size: 11.5px;
+        text-align: center;
+        line-height: 1.25;
+      }
+
+      /* Compact Controls Row on Mobile (All visible, neat sizing) */
+      .controls-row {
+        gap: 5px;
+      }
+      .controls-row .pill,
+      .controls-row .lang-select {
+        padding: 5px 8px;
+        font-size: 11.5px;
+        border-radius: 9px;
+      }
+      .status-strip {
+        gap: 5px;
+        font-size: 11px;
+      }
+
+      /* Hero Card */
+      .hero {
+        padding: 15px 12px;
+        border-radius: 18px;
+        margin-bottom: 12px;
+      }
+      .hero-label {
+        font-size: 11.5px;
+      }
+      .brain-pill {
+        font-size: 11px;
+        padding: 3px 8px;
+      }
+      .portfolio-val {
+        font-size: 26px;
+        gap: 6px;
+        margin: 8px 0 6px;
+      }
+      .pnl-badge, .xirr-badge {
+        font-size: 11px;
+        padding: 2px 8px;
+      }
+      .mini-grid {
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .mini-box {
+        padding: 8px 7px;
+        border-radius: 11px;
+      }
+      .mini-box small {
+        font-size: 10px;
+      }
+      .mini-box strong {
+        font-size: 13.5px;
+        word-break: break-word;
+      }
+
+      /* Risk Profile Switcher — Clean 1+3 Mobile Grid */
+      .risk-profile-bar {
+        padding: 9px 10px;
+        gap: 7px;
+      }
+      .rp-pills {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .rp-btn {
+        padding: 7px 5px;
+        font-size: 11px;
+        border-radius: 10px;
+        text-align: center;
+        line-height: 1.25;
+      }
+      .rp-btn.auto-ai {
+        grid-column: 1 / -1;
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+      .rp-rules-hint {
+        font-size: 10.8px;
+        line-height: 1.4;
+      }
+
+      /* Hero Buttons */
+      .hero-cash-bar {
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+      .btn-cash-dep, .btn-cash-wd {
+        padding: 9px 8px;
+        font-size: 12.5px;
+      }
+      .btn-run {
+        padding: 11px 12px;
+        font-size: 14px;
+        line-height: 1.3;
+      }
+      .hero-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+      }
+      .btn-sub {
+        min-width: 0;
+        width: 100%;
+        padding: 8px 8px;
+        font-size: 12px;
+      }
+      .btn-sub.live-btn {
+        grid-column: 1 / -1;
+      }
+
+      /* Market Mood Traffic Light Card */
+      .mood-card {
+        padding: 11px 12px;
+        gap: 8px;
+        border-radius: 15px;
+      }
+      .learn-bar {
+        padding: 9px 10px;
+        gap: 5px;
+      }
+      .learn-chip {
+        font-size: 11px;
+        padding: 4px 8px;
+      }
+
+      /* Headings & Grids */
+      .sec-title {
+        font-size: 15.5px;
+        gap: 6px;
+      }
+      .sec-sub {
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+      .committee-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* ===== RESPONSIVE CARD LAYOUT FOR LIVE INDICATORS TABLE (NO CUTOFF!) ===== */
+      .ind-table,
+      .ind-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .ind-table thead {
+        display: none;
+      }
+      .ind-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 10px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      }
+      body.dark-mode .ind-table tbody tr {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      .ind-table tbody tr:last-child {
+        margin-bottom: 0;
+      }
+      .ind-table td {
+        display: block;
+        border: none;
+        padding: 0;
+        font-size: 12.5px;
+        min-width: 0;
+        word-break: break-word;
+      }
+      .ind-table td[colspan] {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 12px 6px;
+      }
+      .ind-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.2px;
+        margin-bottom: 2px;
+      }
+      .ind-table td.ind-asset-cell {
+        grid-column: 1 / -1;
+        padding-bottom: 8px;
+        margin-bottom: 2px;
+        border-bottom: 1px dashed var(--border);
+        font-size: 14px;
+      }
+      .ind-table td.ind-asset-cell::before {
+        display: none;
+      }
+      .ind-table td.ind-macd-cell {
+        grid-column: 1 / -1;
+        padding: 6px 8px;
+        border-radius: 9px;
+        background: rgba(15, 23, 42, 0.035);
+      }
+      body.dark-mode .ind-table td.ind-macd-cell {
+        background: rgba(15, 23, 42, 0.45);
+      }
+
+      /* ===== RESPONSIVE CARD LAYOUT FOR TRADE PASSBOOK TABLE ===== */
+      .pb-table,
+      .pb-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .pb-table thead {
+        display: none;
+      }
+      .pb-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px 10px;
+        padding: 11px;
+        margin-bottom: 9px;
+        border-radius: 13px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+      }
+      body.dark-mode .pb-table tbody tr {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      .pb-table td {
+        display: block;
+        border: none;
+        padding: 0;
+        font-size: 12px;
+        white-space: normal !important;
+        min-width: 0;
+      }
+      .pb-table td[colspan] {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 12px 6px;
+      }
+      .pb-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+      .pb-table td.pb-asset-cell {
+        grid-column: 1 / -1;
+        padding-top: 6px;
+        border-top: 1px dashed var(--border);
+      }
+      .pb-table td.pb-pnl-cell {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 6px;
+        border-top: 1px dashed var(--border);
+      }
+      .pb-table td.pb-pnl-cell::before {
+        margin-bottom: 0;
+      }
+      .pb-reason {
+        max-width: 100%;
+        font-size: 11px;
+      }
+      .pb-summary {
+        gap: 6px;
+      }
+      .pb-stat {
+        padding: 8px 6px;
+      }
+      .pb-stat small {
+        font-size: 10px;
+      }
+      .pb-stat strong {
+        font-size: 12px;
+        word-break: break-word;
+      }
+
+      /* ===== RESPONSIVE CARD LAYOUT FOR REPORT ASSET TABLE ===== */
+      .rep-asset-table,
+      .rep-asset-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .rep-asset-table thead {
+        display: none;
+      }
+      .rep-asset-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px 10px;
+        padding: 10px 11px;
+        margin-bottom: 8px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+      }
+      body.dark-mode .rep-asset-table tbody tr {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      .rep-asset-table td {
+        display: block;
+        border: none;
+        padding: 0;
+        font-size: 12.5px;
+      }
+      .rep-asset-table td[colspan] {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 10px;
+      }
+      .rep-asset-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 1px;
+      }
+      .rep-asset-table td.rep-asset-name {
+        grid-column: 1 / -1;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed var(--border);
+        font-size: 13.5px;
+      }
+      .rep-asset-table td.rep-asset-name::before {
+        display: none;
+      }
+
+      /* Compact Tax Table so all 3 columns fit cleanly on mobile */
+      .tax-table th,
+      .tax-table td {
+        padding: 7px 5px;
+        font-size: 11.5px;
+        word-break: break-word;
+      }
+
+      /* Report Hero & Sync Tabs & Forms */
+      .report-hero {
+        padding: 14px 12px;
+      }
+      .rep-grid {
+        gap: 7px;
+      }
+      .rep-stat {
+        padding: 8px 9px;
+      }
+      .rep-stat strong {
+        font-size: 14.5px;
+      }
+      .sync-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .sync-tab-btn {
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+      .recon-row {
+        grid-template-columns: 1.15fr 0.92fr 0.92fr;
+        gap: 5px;
+        font-size: 11.5px;
+      }
+      .recon-row input {
+        padding: 5px 6px;
+        font-size: 11.5px;
+      }
+
+      /* Chatbox Mobile Fit */
+      .chat-box {
+        height: min(350px, 50vh);
+        padding: 10px;
+      }
+      .chat-msg {
+        max-width: 93%;
+        font-size: 13px;
+        padding: 9px 11px;
+      }
+      .chat-input {
+        min-width: 0;
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+      .chat-send {
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+
+      /* Bottom Navigation Bar (Android/iOS Safe Area) */
+      .bottom-nav {
+        padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
+      }
+      .nav-btn {
+        font-size: 9.5px;
+        padding: 4px 1px;
+      }
+      .nav-btn span.ico {
+        font-size: 16px;
+      }
+
+      /* Modals & Auth Card on Small Phones */
+      .modal-bg {
+        padding: 10px;
+      }
+      .modal,
+      .ob-modal {
+        padding: 15px 13px !important;
+        border-radius: 16px;
+        max-height: 92dvh;
+        overflow-y: auto;
+      }
+      .auth-card {
+        padding: 18px 15px;
+        border-radius: 18px;
+      }
+      .ob-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .ob-footer > div {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .portfolio-val {
+        font-size: 23px;
+      }
+      .mini-box strong {
+        font-size: 12.5px;
+      }
+      .cf-action-btns {
+        gap: 6px;
+      }
+      .cf-mode-btn {
+        padding: 10px 8px;
+        font-size: 12.5px;
+      }
+    }

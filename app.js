@@ -1195,13 +1195,13 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
       const pnl = curVal - h.investedINR;
       const pnlPct = h.investedINR ? (pnl / h.investedINR) * 100 : 0;
       rows.push('<tr>' +
-        '<td><b>' + info.name + '</b></td>' +
-        '<td>' + fmt(h.investedINR) + '</td>' +
-        '<td><b>' + fmt(curVal) + '</b></td>' +
-        '<td style="color:' + (pnl >= 0 ? '#15803d' : '#b91c1c') + ';font-weight:700;">' + (pnl >= 0 ? '+' : '') + fmt(pnl) + ' (' + (pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(1) + '%)</td>' +
+        '<td data-label="অ্যাসেট" class="rep-asset-name"><b>' + escapeHtml(info.name) + '</b></td>' +
+        '<td data-label="ইনভেস্ট">' + fmt(h.investedINR) + '</td>' +
+        '<td data-label="বর্তমান মূল্য"><b>' + fmt(curVal) + '</b></td>' +
+        '<td data-label="লাভ / লস" style="color:' + (pnl >= 0 ? '#15803d' : '#b91c1c') + ';font-weight:700;">' + (pnl >= 0 ? '+' : '') + fmt(pnl) + ' (' + (pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(1) + '%)</td>' +
       '</tr>');
     }
-    rows.push('<tr style="background:#ecfdf5;"><td><b>💵 হাতে নগদ (Cash)</b></td><td>—</td><td><b>' + fmt(st.cash) + '</b></td><td>সুরক্ষিত</td></tr>');
+    rows.push('<tr class="rep-cash-row"><td data-label="অ্যাসেট" class="rep-asset-name"><b>💵 হাতে নগদ (Cash)</b></td><td data-label="ইনভেস্ট">—</td><td data-label="বর্তমান মূল্য"><b>' + fmt(st.cash) + '</b></td><td data-label="লাভ / লস">সুরক্ষিত</td></tr>');
     tbody.innerHTML = rows.join('');
 
     const counts = { 'Buy on Dip': 0, 'Smart SIP': 0, 'Gold Hedge': 0, 'Profit Lock': 0, 'Real Sync': 0 };
@@ -1312,14 +1312,14 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
           ? '<span class="tag tag-custom">কাস্টম</span><button type="button" class="asset-del-btn" title="মুছে ফেলুন" onclick="handleRemoveCustomAsset(\'' + escapeHtml(id) + '\')">✕</button>'
           : '';
         return '<tr>' +
-          '<td><b>' + escapeHtml(ASSETS[id].name) + '</b>' + customCtrl + '<br><small style="color:var(--muted);">' + escapeHtml(ASSETS[id].type) + (m.source ? ' • ' + escapeHtml(m.source) : '') + '</small></td>' +
-          '<td>' + (m.price ? fmt(m.price) : '—') + (m.usdtPrice ? '<br><small style="color:var(--muted);">$' + Number(m.usdtPrice).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' USDT</small>' : '') + '</td>' +
-          '<td style="color:' + (chg >= 0 ? '#15803d' : '#b91c1c') + ';font-weight:600;">' + (chg >= 0 ? '+' : '') + chg + '%</td>' +
-          '<td><b>' + rsi + '</b></td>' +
-          '<td>' + macdTxt + bbNote + '</td>' +
-          '<td><span class="tag ' + scoreCls + '">' + aiScore + '/100</span></td>' +
-          '<td>' + dip + '% নিচে</td>' +
-          '<td>' + sig + '</td>' +
+          '<td data-label="অ্যাসেট" class="ind-asset-cell"><div><b>' + escapeHtml(ASSETS[id].name) + '</b>' + customCtrl + '<br><small style="color:var(--muted);">' + escapeHtml(ASSETS[id].type) + (m.source ? ' • ' + escapeHtml(m.source) : '') + '</small></div></td>' +
+          '<td data-label="বর্তমান দাম"><b>' + (m.price ? fmt(m.price) : '—') + '</b>' + (m.usdtPrice ? '<br><small style="color:var(--muted);">$' + Number(m.usdtPrice).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' USDT</small>' : '') + '</td>' +
+          '<td data-label="১-দিন %" style="color:' + (chg >= 0 ? '#15803d' : '#b91c1c') + ';font-weight:700;">' + (chg >= 0 ? '+' : '') + chg + '%</td>' +
+          '<td data-label="RSI (14)"><b>' + rsi + '</b></td>' +
+          '<td data-label="MACD ও ট্রেন্ড" class="ind-macd-cell">' + macdTxt + bbNote + '</td>' +
+          '<td data-label="AI স্কোর"><span class="tag ' + scoreCls + '">' + aiScore + '/100</span></td>' +
+          '<td data-label="হাই থেকে নিচে">' + dip + '% নিচে</td>' +
+          '<td data-label="AI সিগন্যাল">' + sig + '</td>' +
         '</tr>';
       }).join('');
     }
@@ -1547,12 +1547,12 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
         pnlCell = '<b style="color:' + col + ';">' + (t.pnl_inr >= 0 ? '+' : '') + fmt(t.pnl_inr) + '</b>';
       }
       return '<tr>' +
-        '<td class="pb-time"><b>' + datePart + '</b><br>' + timePart + '<br><span style="color:#0f766e;">দিন ' + toBnNum(t.day_number) + '</span></td>' +
-        '<td>' + actTag + srcTag + '</td>' +
-        '<td><b>' + escapeHtml(t.asset_name) + '</b><br><span class="tag tag-cat" style="font-size:10px;">' + escapeHtml(t.broker) + '</span><div class="pb-reason">' + escapeHtml(t.reason_bn) + '</div></td>' +
-        '<td style="white-space:nowrap;"><b>' + priceStr + '</b><br><small style="color:var(--muted);">' + qtyStr + '</small></td>' +
-        '<td style="white-space:nowrap;"><b>' + fmt(t.amount_inr) + '</b></td>' +
-        '<td style="white-space:nowrap;">' + pnlCell + '</td>' +
+        '<td data-label="তারিখ ও সময়" class="pb-time"><b>' + datePart + '</b><br>' + timePart + '<br><span style="color:#0f766e;">দিন ' + toBnNum(t.day_number) + '</span></td>' +
+        '<td data-label="ধরন">' + actTag + srcTag + '</td>' +
+        '<td data-label="অ্যাসেট" class="pb-asset-cell"><b>' + escapeHtml(t.asset_name) + '</b> <span class="tag tag-cat" style="font-size:10px;">' + escapeHtml(t.broker) + '</span><div class="pb-reason">' + escapeHtml(t.reason_bn) + '</div></td>' +
+        '<td data-label="রেট ও পরিমাণ"><b>' + priceStr + '</b><br><small style="color:var(--muted);">' + qtyStr + '</small></td>' +
+        '<td data-label="মোট টাকা"><b>' + fmt(t.amount_inr) + '</b></td>' +
+        '<td data-label="লাভ / লস" class="pb-pnl-cell">' + pnlCell + '</td>' +
       '</tr>';
     }).join('');
   }
