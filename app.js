@@ -1099,7 +1099,7 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     document.getElementById('dayLabel').textContent = 'দিন ' + day + ' / ৩০';
     const pct = Math.min(100, Math.round((day / 30) * 100));
     document.getElementById('pctLabel').textContent = pct + '% সম্পন্ন';
-    document.getElementById('progFill').style.width = pct + '%';
+    renderMissionSparkline(st, day);
 
     document.getElementById('heroInvested').textContent = fmt(st.invVal);
     document.getElementById('heroCash').textContent = fmt(st.cash);
@@ -4459,6 +4459,166 @@ const DEFAULT_URL = 'https://pjacpgpysrdnotdezxrh.supabase.co';
     } finally {
       btn.disabled = false;
       btn.textContent = (typeof t === 'function') ? t('comm_approve_btn') : '✅ Approve & Execute Selected';
+    }
+  }
+
+
+  // ===== v7.3 30-DAY MISSION SPARKLINE GRAPH (TRADED DAYS = UP/DOWN GRAPH, REMAINING = STRAIGHT LINE) =====
+  function showMissionDayTip(text) {
+    const el = document.getElementById('progTipText');
+    if (!el) return;
+    if (!text) {
+      el.textContent = '';
+      el.classList.remove('visible');
+      return;
+    }
+    el.textContent = text;
+    el.classList.add('visible');
+  }
+
+  function renderMissionSparkline(st, rawDay) {
+    const svg = document.getElementById('missionSparkSvg');
+    if (!svg) return;
+
+    const totalDays = 30;
+    const curDay = Math.max(1, Math.min(totalDays, Number(rawDay || 1)));
+    const baseCap = st.initCap > 0
+      ? st.initCap
+      : Number((memoryData && memoryData.initial_capital) || (userProfile && userProfile.initial_capital) || 10000);
+
+    // Map chronological logs to day numbers 0..curDay
+    const rev = [...(logsData || [])].reverse();
+    const dayVals = { 0: baseCap };
+    for (const l of rev) {
+      const d = Math.round(Number(l && l.day_number));
+      const v = Number(l && l.portfolio_value);
+      if (d >= 1 && d <= totalDays && !isNaN(v) && v > 0) {
+        dayVals[d] = v;
+      }
+    }
+    // Live current portfolio total anchors the current active day
+    if (st && typeof st.total === 'number' && st.total > 0) {
+      dayVals[curDay] = st.total;
+    }
+
+    // Build contiguous series for Day 0 .. curDay
+    const series = [baseCap];
+    for (let d = 1; d <= curDay; d++) {
+      series.push(typeof dayVals[d] === 'number' ? dayVals[d] : series[d - 1]);
+    }
+
+    // SVG coordinates
+    const W = 600, H = 56;
+    const padX = 8, padTop = 8, padBot = 9;
+    const plotW = W - padX * 2;
+    const plotH = H - padTop - padBot;
+
+    let minV = Math.min(...series);
+    let maxV = Math.max(...series);
+    const span = maxV - minV;
+    if (span < Math.max(1, baseCap * 0.002)) {
+      const bump = Math.max(50, baseCap * 0.01);
+      minV = baseCap - bump;
+      maxV = baseCap + bump;
+    } else {
+      minV -= span * 0.16;
+      maxV += span * 0.16;
+    }
+
+    const xOf = (d) => padX + (d / totalDays) * plotW;
+    const yOf = (val) => padTop + (1 - (val - minV) / Math.max(0.0001, maxV - minV)) * plotH;
+    const yBase = yOf(baseCap);
+
+    const pts = series.map((val, d) => ({
+      d,
+      val,
+      x: Math.round(xOf(d) * 10) / 10,
+      y: Math.round(yOf(val) * 10) / 10
+    }));
+
+    const lastPt = pts[pts.length - 1];
+    const xEnd = Math.round(xOf(totalDays) * 10) / 10;
+
+    let out = '<defs>' +
+      '<linearGradient id="mgUpFill" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#10b981" stop-opacity="0.34"/>' +
+        '<stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="mgDownFill" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#fb7185" stop-opacity="0.30"/>' +
+        '<stop offset="100%" stop-color="#fb7185" stop-opacity="0.02"/>' +
+      '</linearGradient>' +
+    '</defs>';
+
+    // 1. Subtle start-capital horizontal reference line across all 30 days
+    out += '<line x1="' + padX + '" y1="' + yBase.toFixed(1) + '" x2="' + xEnd + '" y2="' + yBase.toFixed(1) + '" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="3 4" />';
+
+    // 2. Remaining future days (curDay -> 30): Clean straight flat line!
+    if (curDay < totalDays) {
+      out += '<line x1="' + lastPt.x + '" y1="' + lastPt.y + '" x2="' + xEnd + '" y2="' + lastPt.y + '" stroke="rgba(255,255,255,0.32)" stroke-width="2.6" stroke-linecap="round" />';
+      // Subtle future milestone ticks (e.g. Day 15, 20, 25, 30) along the straight line
+      for (const mDay of [10, 15, 20, 25, 30]) {
+        if (mDay > curDay) {
+          const mx = Math.round(xOf(mDay) * 10) / 10;
+          out += '<circle cx="' + mx + '" cy="' + lastPt.y + '" r="2.1" fill="rgba(255,255,255,0.40)" />';
+        }
+      }
+    }
+
+    // 3. Traded portion (Day 0 -> curDay): Up segments in Green, Down segments in Red
+    const floorY = (H - 3).toFixed(1);
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      const delta = p1.val - p0.val;
+      const isUp = delta > 0.01;
+      const isDown = delta < -0.01;
+      const col = isUp ? '#10b981' : (isDown ? '#fb7185' : '#38bdf8');
+      const fillId = isDown ? 'url(#mgDownFill)' : 'url(#mgUpFill)';
+
+      // Subtle shaded area under each traded day segment
+      out += '<polygon points="' + p0.x + ',' + floorY + ' ' + p0.x + ',' + p0.y + ' ' + p1.x + ',' + p1.y + ' ' + p1.x + ',' + floorY + '" fill="' + fillId + '" />';
+      // Colored graph line segment
+      out += '<line x1="' + p0.x + '" y1="' + p0.y + '" x2="' + p1.x + '" y2="' + p1.y + '" stroke="' + col + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />';
+    }
+
+    // 4. Interactive day dots + hover/tap tooltips for traded days
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const prevV = i > 0 ? pts[i - 1].val : baseCap;
+      const dDelta = p.val - prevV;
+      const col = i === 0 ? '#94a3b8' : (dDelta > 0.01 ? '#34d399' : (dDelta < -0.01 ? '#fb7185' : '#38bdf8'));
+      const totalDiffPct = baseCap > 0 ? ((p.val - baseCap) / baseCap) * 100 : 0;
+      const dayDeltaPct = prevV > 0 ? (dDelta / prevV) * 100 : 0;
+      const tipStr = (i === 0 ? 'শুরু (দিন ০): ' : ('দিন ' + p.d + ': ')) + fmt(p.val) +
+        (i > 0 ? (' (' + (dayDeltaPct >= 0 ? '+' : '') + dayDeltaPct.toFixed(2) + '% | মোট ' + (totalDiffPct >= 0 ? '+' : '') + totalDiffPct.toFixed(2) + '%)') : '');
+      const safeTip = escapeHtml(tipStr).replace(/'/g, '&#39;');
+
+      const isLast = i === pts.length - 1;
+      if (isLast) {
+        out += '<circle class="mg-pulse" cx="' + p.x + '" cy="' + p.y + '" r="4.2" fill="' + col + '" />';
+        out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="4.2" fill="' + col + '" stroke="#ffffff" stroke-width="1.6" />';
+      } else {
+        out += '<circle cx="' + p.x + '" cy="' + p.y + '" r="2.6" fill="' + col + '" />';
+      }
+      // Larger invisible hit area for effortless tap/hover on mobile & desktop
+      out += '<circle class="mg-hit" cx="' + p.x + '" cy="' + p.y + '" r="9" fill="transparent" ' +
+        'onmouseenter="showMissionDayTip(\'' + safeTip + '\')" ' +
+        'onclick="showMissionDayTip(\'' + safeTip + '\')" ' +
+        'onmouseleave="showMissionDayTip(\'\')"><title>' + safeTip + '</title></circle>';
+    }
+
+    svg.innerHTML = out;
+
+    const leg = document.getElementById('missionGraphLegend');
+    if (leg) {
+      const remTxt = curDay < totalDays
+        ? ('বাকি ' + (totalDays - curDay) + ' দিন (সোজা লাইন)')
+        : '৩০ দিন সম্পূর্ণ হয়েছে!';
+      leg.innerHTML =
+        '<span><i class="mg-dot up"></i> গ্রোথ (Up)</span>' +
+        '<span><i class="mg-dot down"></i> ডাউন (Down)</span>' +
+        '<span><i class="mg-line-flat"></i> ' + remTxt + '</span>';
     }
   }
 

@@ -2148,3 +2148,103 @@
         font-size: 12.5px;
       }
     }
+
+
+    /* ===== v7.3 HERO 30-DAY MISSION SPARKLINE GRAPH BAR ===== */
+    .prog-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+    .prog-tip-inline {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      padding: 1px 8px;
+      border-radius: 99px;
+      min-height: 18px;
+      display: none;
+    }
+    .prog-tip-inline.visible {
+      display: inline-block;
+    }
+    .mission-graph-wrap {
+      position: relative;
+      margin: 6px 0 14px;
+      padding: 6px 8px 5px;
+      border-radius: 13px;
+      background: rgba(2, 12, 20, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .mission-spark-svg {
+      display: block;
+      width: 100%;
+      height: 52px;
+      overflow: visible;
+    }
+    .mission-spark-svg .mg-hit {
+      cursor: pointer;
+    }
+    .mission-spark-svg .mg-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mgPulseAnim 1.8s ease-out infinite;
+    }
+    @keyframes mgPulseAnim {
+      0% { transform: scale(1); opacity: 0.85; }
+      70% { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .mission-graph-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.10);
+      font-size: 10.5px;
+      color: #cbd5e1;
+      opacity: 0.9;
+    }
+    .mission-graph-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mg-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .mg-dot.up { background: #10b981; box-shadow: 0 0 6px #10b981; }
+    .mg-dot.down { background: #fb7185; box-shadow: 0 0 6px #fb7185; }
+    .mg-line-flat {
+      display: inline-block;
+      width: 14px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    @media (max-width: 640px) {
+      .mission-graph-wrap {
+        padding: 5px 6px 4px;
+        margin: 5px 0 11px;
+      }
+      .mission-spark-svg {
+        height: 46px;
+      }
+      .mission-graph-legend {
+        font-size: 9.8px;
+        gap: 4px 8px;
+      }
+    }
